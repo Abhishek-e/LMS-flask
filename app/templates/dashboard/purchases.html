@@ -1,0 +1,29 @@
+{% extends "dashboard/layout.html" %}
+{% set active = "purchases" %}
+{% block title %}Purchase History — Academy LMS{% endblock %}
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">Purchase History</h4>
+{% if payments %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0">
+      <thead><tr><th class="ps-4">Course</th><th>Gateway</th><th>Amount</th><th>Date</th><th class="pe-4">Coupon</th></tr></thead>
+      <tbody>
+        {% for p in payments %}
+          <tr>
+            <td class="ps-4">{{ p.course.title if p.course else "—" }}</td>
+            <td class="text-capitalize">{{ p.payment_type }}</td>
+            <td>${{ '%.2f'|format(p.amount) }}</td>
+            <td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '' }}</td>
+            <td class="pe-4">{{ p.coupon or '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-receipt" style="font-size:2.5rem;color:var(--primary-light);"></i>
+    <p class="text-muted mt-3">No purchases yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

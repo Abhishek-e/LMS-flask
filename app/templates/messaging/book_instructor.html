@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Book {{ instructor.full_name }} — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 560px;">
+    <h1 class="section-title mb-1">Book a session</h1>
+    <p class="text-muted mb-4">with {{ instructor.full_name }}</p>
+
+    {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+    <div class="card card-academy p-4">
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if courses %}
+          <div class="mb-3">
+            <label class="form-label">Course (optional)</label>
+            <select name="course_id" class="form-select">
+              <option value="">General session</option>
+              {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+            </select>
+          </div>
+        {% endif %}
+        <div class="row g-3 mb-3">
+          <div class="col-md-8">
+            <label class="form-label">Date &amp; time (UTC)</label>
+            <input type="datetime-local" name="requested_at" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">Minutes</label>
+            <input type="number" name="duration_minutes" class="form-control" value="30" min="15">
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">What would you like to cover?</label>
+          <textarea name="notes" class="form-control" rows="3"></textarea>
+        </div>
+        <button type="submit" class="btn btn-academy-primary w-100">Request booking</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

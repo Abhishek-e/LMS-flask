@@ -1,0 +1,49 @@
+{% extends "dashboard/layout.html" %}
+{% set active = "ebooks" %}
+{% block title %}My eBooks — Academy LMS{% endblock %}
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">My eBooks</h4>
+
+{% if purchased_ebooks %}
+  <div class="row g-4 mb-4">
+    {% for ebook in purchased_ebooks %}
+      <div class="col-md-6">
+        <div class="card card-academy h-100">
+          <div class="course-card-thumb">
+            {% if ebook.cover_image %}<img src="{{ ebook.cover_image }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+          </div>
+          <div class="card-body">
+            <h6 class="fw-bold mb-2">{{ ebook.title }}</h6>
+            <a href="{{ ebook.file_url }}" target="_blank" class="btn btn-academy-primary btn-sm">Read now</a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}
+
+{% if by_course %}
+  <h6 class="fw-bold mb-3">Course materials</h6>
+  {% for course, lessons in by_course.items() %}
+    <div class="card card-academy p-4 mb-3">
+      <h6 class="fw-bold mb-3">{{ course.title }}</h6>
+      <ul class="list-group list-group-flush">
+        {% for lesson in lessons %}
+          <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+            <span><span class="text-muted me-2">Chapter {{ loop.index }}</span>{{ lesson.title }}</span>
+            <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=lesson.id) }}" class="btn btn-academy-outline btn-sm">Open</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+{% endif %}
+
+{% if not purchased_ebooks and not by_course %}
+  <div class="text-center py-5">
+    <i class="bi bi-book" style="font-size:2.5rem;color:var(--primary-light);"></i>
+    <p class="text-muted mt-3">No eBooks yet.</p>
+    <a href="{{ url_for('ebooks.catalog') }}" class="btn btn-academy-primary">Browse eBooks</a>
+  </div>
+{% endif %}
+{% endblock %}

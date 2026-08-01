@@ -1,0 +1,46 @@
+{% extends "admin/layout.html" %}
+{% set active = "booking_schedule" %}
+{% block title %}Instructor Schedule — Admin{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-4">Instructor Schedule</h4>
+
+<form method="get" class="card card-academy p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-9">
+      <label class="form-label small">Instructor</label>
+      <select name="instructor_id" class="form-select" onchange="this.form.submit()">
+        <option value="">Select an instructor</option>
+        {% for i in instructors %}<option value="{{ i.id }}" {{ 'selected' if selected and selected.id == i.id }}>{{ i.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-academy-outline w-100">View schedule</button>
+    </div>
+  </div>
+</form>
+
+{% if selected %}
+  <h6 class="fw-bold mb-3">Upcoming &amp; past sessions for {{ selected.full_name }}</h6>
+  {% if bookings %}
+    <div class="card card-academy p-0">
+      <table class="table mb-0 align-middle">
+        <thead><tr><th class="ps-4">Student</th><th>Subject</th><th>When</th><th class="pe-4">Status</th></tr></thead>
+        <tbody>
+          {% for b in bookings %}
+            <tr>
+              <td class="ps-4">{{ b.student.full_name if b.student else "—" }}</td>
+              <td>{{ b.category.name if b.category else (b.course.title if b.course else "—") }}</td>
+              <td>{{ b.requested_at.strftime('%b %d, %Y %H:%M UTC') if b.requested_at else '' }} &middot; {{ b.duration_minutes }} min</td>
+              <td class="pe-4"><span class="badge-level text-capitalize">{{ b.status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted text-center py-5">No confirmed sessions for this instructor.</p>
+  {% endif %}
+{% else %}
+  <p class="text-muted text-center py-5">Pick an instructor to see their booking schedule.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+
+{% block extra_head %}
+<style>
+  .curriculum-nav { max-height: calc(100vh - 140px); overflow-y: auto; }
+  .lesson-link.active { background: var(--primary-bg-soft); color: var(--primary-dark); font-weight: 600; }
+  .lesson-link.locked { opacity: 0.5; pointer-events: none; }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="py-4">
+  <div class="container-fluid px-4">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <a href="{{ url_for('courses.detail', course_id=course.id, slug=course.slug) }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to course</a>
+          <span class="text-muted small">{{ progress }}% complete</span>
+        </div>
+        <div class="progress mb-4" style="height:6px;">
+          <div class="progress-bar" style="width:{{ progress }}%; background:var(--primary);"></div>
+        </div>
+
+        <h4 class="fw-bold mb-3">{{ lesson.title }}</h4>
+
+        {% if lesson.lesson_type == 'video' %}
+          {% set yt = youtube_embed_url(lesson.video_url) %}
+          {% set vimeo = vimeo_embed_url(lesson.video_url) %}
+          <div class="ratio ratio-16x9 mb-4 rounded-4 overflow-hidden bg-dark">
+            {% if lesson.video_type == 'youtube' and yt %}
+              <iframe src="{{ yt }}" allowfullscreen></iframe>
+            {% elif lesson.video_type == 'vimeo' and vimeo %}
+              <iframe src="{{ vimeo }}" allowfullscreen></iframe>
+            {% elif lesson.video_url %}
+              <video src="{{ lesson.video_url }}" controls class="w-100 h-100"></video>
+            {% else %}
+              <div class="d-flex align-items-center justify-content-center text-white-50"><i class="bi bi-camera-video-off fs-1"></i></div>
+            {% endif %}
+          </div>
+        {% elif lesson.lesson_type == 'quiz' %}
+          <div class="card card-academy p-4 mb-4 text-center">
+            <i class="bi bi-patch-question" style="font-size:2rem;color:var(--primary);"></i>
+            <p class="mt-2 mb-3">This lesson is a quiz.</p>
+            <a href="{{ url_for('quiz.take', course_id=course.id, lesson_id=lesson.id) }}" class="btn btn-academy-primary">Start quiz</a>
+          </div>
+        {% elif lesson.lesson_type == 'document' and lesson.attachment %}
+          <div class="card card-academy p-4 mb-4 text-center">
+            <i class="bi bi-file-earmark-text" style="font-size:2rem;color:var(--primary);"></i>
+            <a href="{{ lesson.attachment }}" target="_blank" class="btn btn-academy-outline mt-3">Open document</a>
+          </div>
+        {% endif %}
+
+        {% if lesson.summary %}
+          <div class="card card-academy p-4 mb-4"><div>{{ lesson.summary|safe }}</div></div>
+        {% endif %}
+
+        {% if lesson.resource_files %}
+          <div class="card card-academy p-4 mb-4">
+            <h6 class="fw-bold mb-3">Resources</h6>
+            {% for res in lesson.resource_files %}
+              <a href="{{ res.file_name }}" target="_blank" class="d-block mb-2"><i class="bi bi-paperclip me-2"></i>{{ res.title or res.file_name }}</a>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if enrolled %}
+          <div class="d-flex justify-content-between mt-4">
+            {% if prev_lesson %}
+              <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=prev_lesson.id) }}" class="btn btn-academy-outline"><i class="bi bi-arrow-left me-1"></i>Previous</a>
+            {% else %}<span></span>{% endif %}
+
+            {% if lesson.lesson_type != 'quiz' %}
+              <form method="post" action="{{ url_for('learn.mark_complete', course_id=course.id, lesson_id=lesson.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary">
+                  {{ "Mark complete & continue" if next_lesson else "Mark complete & finish" }}
+                  <i class="bi bi-arrow-right ms-1"></i>
+                </button>
+              </form>
+            {% elif next_lesson %}
+              <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=next_lesson.id) }}" class="btn btn-academy-outline">Next<i class="bi bi-arrow-right ms-1"></i></a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card card-academy p-3 sticky-top" style="top:90px;">
+          <h6 class="fw-bold mb-3 px-2">{{ course.title }}</h6>
+          <div class="curriculum-nav">
+            {% for section in course.curriculum_sections %}
+              <div class="px-2 py-1 text-muted small fw-semibold text-uppercase">{{ section.title }}</div>
+              <ul class="list-unstyled mb-2">
+                {% for l in section.lessons %}
+                  {% set unlocked = l.is_free or not course.enable_drip_content or (l.id in completed_ids) or (l in ordered_lessons and ordered_lessons.index(l) <= ordered_lessons.index(lesson)) %}
+                  <li>
+                    <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=l.id) }}"
+                       class="lesson-link d-flex align-items-center gap-2 px-2 py-2 rounded-3 text-decoration-none text-reset {{ 'active' if l.id == lesson.id }} {{ '' if (unlocked or not enrolled) else 'locked' }}">
+                      {% if l.id in completed_ids %}
+                        <i class="bi bi-check-circle-fill text-success"></i>
+                      {% elif not unlocked and enrolled %}
+                        <i class="bi bi-lock-fill text-muted"></i>
+                      {% else %}
+                        <i class="bi {{ 'bi-play-circle' if l.lesson_type == 'video' else 'bi-patch-question' if l.lesson_type == 'quiz' else 'bi-file-text' }}"></i>
+                      {% endif %}
+                      <span class="small">{{ l.title }}</span>
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

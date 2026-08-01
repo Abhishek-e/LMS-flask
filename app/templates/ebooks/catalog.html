@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}eBooks — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <h1 class="section-title mb-4" data-aos="fade-up">eBooks</h1>
+    {% if ebooks %}
+      <div class="row g-4">
+        {% for ebook in ebooks %}
+          <div class="col-md-6 col-xl-4" data-aos="fade-up">
+            <a href="{{ url_for('ebooks.detail', ebook_id=ebook.id, slug=ebook.slug) }}" class="text-decoration-none text-reset">
+              <div class="card card-academy h-100">
+                <div class="course-card-thumb">
+                  {% if ebook.cover_image %}<img src="{{ ebook.cover_image }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+                </div>
+                <div class="card-body">
+                  <h6 class="fw-bold mb-2">{{ ebook.title }}</h6>
+                  <span class="price-current">{{ "Free" if ebook.is_free else "$%.2f"|format(ebook.discounted_price if ebook.discount_flag else (ebook.price or 0)) }}</span>
+                </div>
+              </div>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="bi bi-book" style="font-size:2.5rem;color:var(--primary-light);"></i>
+        <p class="text-muted mt-3">No eBooks published yet.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "admin/layout.html" %}
+{% set active = "ebook_purchases" %}
+{% block title %}eBook Purchase History — Admin{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin.ebooks') }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>All eBooks</a>
+<h4 class="fw-bold mt-2 mb-4">eBook Purchase History</h4>
+
+{% if purchases %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">eBook</th><th>Buyer</th><th class="pe-4">Date</th></tr></thead>
+      <tbody>
+        {% for p in purchases %}
+          <tr>
+            <td class="ps-4">{{ p.ebook.title if p.ebook else "—" }}</td>
+            <td>{{ p.user.full_name if p.user else "—" }} <span class="text-muted small">{{ p.user.email if p.user else '' }}</span></td>
+            <td class="pe-4">{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No eBook purchases yet.</p>
+{% endif %}
+{% endblock %}

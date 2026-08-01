@@ -1,0 +1,56 @@
+{% extends "admin/layout.html" %}
+{% set active = "booking_add" %}
+{% block title %}Add Booking — Admin{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin.bookings') }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>All Bookings</a>
+<h4 class="fw-bold mt-2 mb-4">Add a tutor booking</h4>
+
+<div class="card card-academy p-4" style="max-width: 600px;">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Student</label>
+        <select name="student_id" class="form-select" required>
+          <option value="">Select a student</option>
+          {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.email }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Instructor</label>
+        <select name="instructor_id" class="form-select" required>
+          <option value="">Select an instructor</option>
+          {% for i in instructors %}<option value="{{ i.id }}">{{ i.full_name }}</option>{% endfor %}
+        </select>
+      </div>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Subject category</label>
+        <select name="category_id" class="form-select">
+          <option value="">None</option>
+          {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Duration (minutes)</label>
+        <input type="number" name="duration_minutes" class="form-control" value="30" min="15" step="15">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Date &amp; time (UTC)</label>
+      <input type="datetime-local" name="requested_at" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Join link</label>
+      <input type="url" name="join_url" class="form-control" placeholder="https://">
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Notes</label>
+      <textarea name="notes" class="form-control" rows="2"></textarea>
+    </div>
+    <p class="text-muted small">Bookings created here are confirmed immediately.</p>
+    <button type="submit" class="btn btn-academy-primary w-100">Create booking</button>
+  </form>
+</div>
+{% endblock %}

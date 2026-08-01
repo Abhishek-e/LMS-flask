@@ -1,0 +1,48 @@
+{% extends "admin/layout.html" %}
+{% set active = "course_new" %}
+{% block title %}Add a Course — Admin{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin.courses') }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Manage Courses</a>
+<h4 class="fw-bold mt-2 mb-4">Add a course as Admin</h4>
+
+<div class="card card-academy p-4" style="max-width: 560px;">
+  <p class="text-muted small">Start with the basics — you'll add curriculum, pricing, and everything else on the next page.</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label">Course title</label>
+      <input type="text" name="title" class="form-control" required autofocus>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Assign to instructor</label>
+      <select name="instructor_id" class="form-select">
+        <option value="">Myself (admin-authored)</option>
+        {% for i in instructors %}<option value="{{ i.id }}">{{ i.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Category</label>
+      <select name="category_id" class="form-select">
+        <option value="">Select a category</option>
+        {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-6">
+        <label class="form-label">Level</label>
+        <select name="level" class="form-select">
+          <option value="">Select level</option>
+          <option value="beginner">Beginner</option>
+          <option value="intermediate">Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+      </div>
+      <div class="col-6">
+        <label class="form-label">Language</label>
+        <input type="text" name="language" class="form-control" value="English">
+      </div>
+    </div>
+    <button type="submit" class="btn btn-academy-primary w-100">Create course</button>
+  </form>
+</div>
+{% endblock %}

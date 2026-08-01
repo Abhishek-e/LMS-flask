@@ -1,0 +1,26 @@
+{% extends "instructor/layout.html" %}
+{% set active = "affiliate" %}
+{% block title %}Become an Affiliate — Instructor{% endblock %}
+{% block instructor_content %}
+<h4 class="fw-bold mb-4">Become an Affiliate</h4>
+
+<div class="card card-academy p-4" style="max-width: 560px;">
+  {% if current_user.is_affiliate %}
+    <i class="bi bi-check-circle-fill text-success mb-2" style="font-size:2rem;"></i>
+    <h6 class="fw-bold">You're an affiliate</h6>
+    <p class="text-muted small">Share your referral link — new signups that use it are tracked as yours.</p>
+    <div class="input-group">
+      <input type="text" class="form-control" value="{{ referral_url }}" readonly id="refLink">
+      <button class="btn btn-academy-outline" type="button" onclick="navigator.clipboard.writeText(document.getElementById('refLink').value)">Copy</button>
+    </div>
+  {% else %}
+    <i class="bi bi-people" style="font-size:2rem;color:var(--primary);"></i>
+    <h6 class="fw-bold mt-2">Earn by referring new students and instructors</h6>
+    <p class="text-muted small">Get a personal referral link to share. Commission tracking isn't set up yet — this just gets you a code.</p>
+    <form method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-academy-primary">Join the affiliate program</button>
+    </form>
+  {% endif %}
+</div>
+{% endblock %}

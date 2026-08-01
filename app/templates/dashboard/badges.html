@@ -1,0 +1,48 @@
+{% extends "dashboard/layout.html" %}
+{% set active = "badges" %}
+{% block title %}Badges — Academy LMS{% endblock %}
+{% block dashboard_content %}
+<h4 class="fw-bold mb-1">Badges</h4>
+<p class="text-muted mb-4">Earn a badge by completing a course at each level.</p>
+
+{% if rows %}
+  <div class="row g-4">
+    {% for row in rows %}
+      <div class="col-md-4">
+        <div class="card card-academy h-100 p-4 text-center {{ '' if row.earned else 'opacity-50' }}">
+          <div class="icon-circle mx-auto mb-3" style="width:72px;height:72px;font-size:2rem;">
+            {% if row.badge.image %}<img src="{{ row.badge.image }}" width="72" height="72" alt="">{% else %}<i class="bi bi-award{{ '-fill' if row.earned }}"></i>{% endif %}
+          </div>
+          <h6 class="fw-bold mb-1">{{ row.badge.title }}</h6>
+          <p class="text-muted small mb-3">{{ row.badge.description or (row.level|capitalize ~ "-level course completed") }}</p>
+
+          {% if row.earned %}
+            {% set share_text = "I just earned the " ~ row.badge.title ~ " badge on Academy LMS!" %}
+            <div class="d-flex justify-content-center gap-2">
+              <a class="btn btn-academy-outline btn-sm" target="_blank" rel="noopener"
+                 href="https://twitter.com/intent/tweet?text={{ share_text | urlencode }}&url={{ request.url_root | urlencode }}">
+                <i class="bi bi-twitter-x"></i>
+              </a>
+              <a class="btn btn-academy-outline btn-sm" target="_blank" rel="noopener"
+                 href="https://www.linkedin.com/sharing/share-offsite/?url={{ request.url_root | urlencode }}">
+                <i class="bi bi-linkedin"></i>
+              </a>
+              <a class="btn btn-academy-outline btn-sm" target="_blank" rel="noopener"
+                 href="https://www.facebook.com/sharer/sharer.php?u={{ request.url_root | urlencode }}">
+                <i class="bi bi-facebook"></i>
+              </a>
+            </div>
+          {% else %}
+            <span class="badge-level mx-auto">Locked</span>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-award" style="font-size:2.5rem;color:var(--primary-light);"></i>
+    <p class="text-muted mt-3">No badges configured yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

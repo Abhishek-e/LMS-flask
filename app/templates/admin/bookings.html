@@ -1,0 +1,63 @@
+{% extends "admin/layout.html" %}
+{% set active = "bookings" %}
+{% block title %}Tutor Bookings — Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">All Tutor Bookings</h4>
+  <a href="{{ url_for('admin.booking_add') }}" class="btn btn-academy-primary"><i class="bi bi-plus-lg me-1"></i>Add Booking</a>
+</div>
+
+<form method="get" class="card card-academy p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label small">Instructor</label>
+      <select name="instructor_id" class="form-select">
+        <option value="">All instructors</option>
+        {% for i in instructors %}<option value="{{ i.id }}" {{ 'selected' if filters.instructor_id == i.id }}>{{ i.full_name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-5">
+      <label class="form-label small">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All</option>
+        <option value="pending" {{ 'selected' if filters.status == 'pending' }}>Pending</option>
+        <option value="confirmed" {{ 'selected' if filters.status == 'confirmed' }}>Confirmed</option>
+        <option value="cancelled" {{ 'selected' if filters.status == 'cancelled' }}>Cancelled</option>
+        <option value="completed" {{ 'selected' if filters.status == 'completed' }}>Completed</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-academy-outline w-100"><i class="bi bi-search"></i> Filter</button>
+    </div>
+  </div>
+</form>
+
+{% if bookings %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Student</th><th>Instructor</th><th>Subject</th><th>When</th><th>Status</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td class="ps-4">{{ b.student.full_name if b.student else "—" }}</td>
+            <td>{{ b.instructor.full_name if b.instructor else "—" }}</td>
+            <td>{{ b.category.name if b.category else (b.course.title if b.course else "—") }}</td>
+            <td>{{ b.requested_at.strftime('%b %d, %Y %H:%M UTC') if b.requested_at else '' }} &middot; {{ b.duration_minutes }} min</td>
+            <td><span class="badge-level text-capitalize">{{ b.status }}</span></td>
+            <td class="pe-4">
+              {% if b.status in ('pending', 'confirmed') %}
+                <form method="post" action="{{ url_for('admin.booking_cancel', booking_id=b.id) }}" class="d-inline" onsubmit="return confirm('Cancel this booking?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm text-danger">Cancel</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No bookings match those filters.</p>
+{% endif %}
+{% endblock %}

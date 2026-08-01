@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Quiz result — {{ lesson.title }}{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=lesson.id) }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to lesson</a>
+
+    <div class="card card-academy p-4 text-center my-4">
+      <div class="fw-bold" style="font-size:2.5rem;color:var(--primary);">{{ quiz_result.total_obtained_marks }}%</div>
+      <p class="text-muted mb-0">Your score</p>
+    </div>
+
+    {% for item in graded %}
+      <div class="card card-academy p-4 mb-3 {{ 'border border-success' if item.is_correct else 'border border-danger' }}">
+        <p class="fw-semibold mb-3">
+          <i class="bi {{ 'bi-check-circle-fill text-success' if item.is_correct else 'bi-x-circle-fill text-danger' }} me-2"></i>
+          {{ item.question.title }}
+        </p>
+        {% for opt in item.options %}
+          <div class="mb-1 {{ 'text-success fw-semibold' if loop.index0 in item.correct_indexes else ('text-danger' if loop.index0 in item.selected_indexes else '') }}">
+            {% if loop.index0 in item.correct_indexes %}<i class="bi bi-check-lg me-1"></i>
+            {% elif loop.index0 in item.selected_indexes %}<i class="bi bi-x-lg me-1"></i>
+            {% else %}<span class="me-3"></span>{% endif %}
+            {{ opt }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <div class="d-flex gap-2">
+      {% if can_retake %}
+        <a href="{{ url_for('quiz.take', course_id=course.id, lesson_id=lesson.id) }}" class="btn btn-academy-outline">Retake quiz</a>
+      {% endif %}
+      <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=lesson.id) }}" class="btn btn-academy-primary">Continue course</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

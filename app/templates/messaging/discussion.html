@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Discussion{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <a href="{{ url_for('messaging.inbox') }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to messages</a>
+    <h4 class="fw-bold mt-3 mb-1">{{ course.title }}</h4>
+    <p class="text-muted mb-4">Course discussion</p>
+
+    <form method="post" class="card card-academy p-4 mb-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label class="form-label fw-semibold">Ask a question or start a discussion</label>
+      <textarea name="body" class="form-control mb-3" rows="3" required></textarea>
+      <button type="submit" class="btn btn-academy-primary align-self-start">Post</button>
+    </form>
+
+    {% if posts %}
+      {% for post in posts %}
+        <div class="card card-academy p-4 mb-3">
+          <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="icon-circle" style="width:36px;height:36px;font-size:0.9rem;"><i class="bi bi-person-fill"></i></div>
+            <div>
+              <div class="fw-semibold small">{{ post.user.full_name if post.user else "Student" }}</div>
+              <div class="text-muted small">{{ post.date_added.strftime('%b %d, %Y %H:%M') if post.date_added else '' }}</div>
+            </div>
+          </div>
+          <p class="mb-0">{{ post.body }}</p>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted text-center py-4">No discussion yet — be the first to post.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

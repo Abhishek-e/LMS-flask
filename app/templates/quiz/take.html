@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.title }} — Quiz{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <a href="{{ url_for('learn.player', course_id=course.id, lesson_id=lesson.id) }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Back to lesson</a>
+    <h1 class="section-title mt-3 mb-2">{{ lesson.title }}</h1>
+
+    <div class="d-flex flex-wrap gap-3 text-muted small mb-4">
+      <span><i class="bi bi-question-circle me-1"></i>{{ questions|length }} question{{ '' if questions|length == 1 else 's' }}</span>
+      {% if lesson.quiz_attempt %}<span><i class="bi bi-arrow-repeat me-1"></i>{{ attempts_used }}/{{ lesson.quiz_attempt }} attempts used</span>{% endif %}
+      {% if lesson.quiz_time_limit %}<span id="time-remaining-label"><i class="bi bi-stopwatch me-1"></i><span id="time-remaining">{{ lesson.quiz_time_limit }}:00</span></span>{% endif %}
+      {% if best_score is not none %}<span><i class="bi bi-trophy me-1"></i>Best score: {{ best_score }}%</span>{% endif %}
+    </div>
+
+    {% if not can_attempt %}
+      <div class="card card-academy p-4 text-center">
+        <i class="bi bi-exclamation-circle" style="font-size:2rem;color:var(--accent);"></i>
+        <p class="mt-2 mb-3">You've used all {{ lesson.quiz_attempt }} attempts for this quiz.</p>
+        {% if attempts %}
+          <a href="{{ url_for('quiz.result', course_id=course.id, lesson_id=lesson.id, result_id=attempts[0].quiz_result_id) }}" class="btn btn-academy-outline">View last result</a>
+        {% endif %}
+      </div>
+    {% elif not questions %}
+      <div class="card card-academy p-4 text-center">
+        <p class="text-muted mb-0">This quiz doesn't have any questions yet.</p>
+      </div>
+    {% else %}
+      <form method="post" id="quiz-form" action="{{ url_for('quiz.submit', course_id=course.id, lesson_id=lesson.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% for q in questions %}
+          <div class="card card-academy p-4 mb-3">
+            <p class="fw-semibold mb-3">{{ loop.index }}. {{ q.title }}</p>
+            {% set options = q.options|from_json %}
+            {% for opt in options %}
+              <div class="form-check mb-2">
+                <input class="form-check-input" type="{{ 'checkbox' if q.type == 'checkbox' else 'radio' }}" name="question_{{ q.id }}" id="q{{ q.id }}_{{ loop.index0 }}" value="{{ loop.index0 }}">
+                <label class="form-check-label" for="q{{ q.id }}_{{ loop.index0 }}">{{ opt }}</label>
+              </div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-academy-primary w-100">Submit quiz</button>
+      </form>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if lesson.quiz_time_limit and can_attempt and questions %}
+<script>
+  (function () {
+    var remaining = {{ lesson.quiz_time_limit }} * 60;
+    var label = document.getElementById("time-remaining");
+    var timer = setInterval(function () {
+      remaining -= 1;
+      if (remaining <= 0) {
+        clearInterval(timer);
+        document.getElementById("quiz-form").submit();
+        return;
+      }
+      var m = Math.floor(remaining / 60), s = remaining % 60;
+      label.textContent = m + ":" + (s < 10 ? "0" : "") + s;
+    }, 1000);
+  })();
+</script>
+{% endif %}
+{% endblock %}

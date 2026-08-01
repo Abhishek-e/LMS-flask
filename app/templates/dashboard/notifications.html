@@ -1,0 +1,22 @@
+{% extends "dashboard/layout.html" %}
+{% set active = "notifications" %}
+{% block title %}Notifications — Academy LMS{% endblock %}
+{% block dashboard_content %}
+<h4 class="fw-bold mb-4">Notifications</h4>
+{% if items %}
+  <div class="card card-academy p-0">
+    {% for n in items %}
+      <div class="p-3 {{ '' if loop.last else 'border-bottom' }}">
+        <div class="fw-semibold">{{ n.title }}</div>
+        {% if n.description %}<div class="text-muted small">{{ n.description }}</div>{% endif %}
+        <div class="text-muted small mt-1">{{ n.created_at.strftime('%b %d, %Y %H:%M') if n.created_at else '' }}</div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-bell" style="font-size:2.5rem;color:var(--primary-light);"></i>
+    <p class="text-muted mt-3">No notifications yet.</p>
+  </div>
+{% endif %}
+{% endblock %}

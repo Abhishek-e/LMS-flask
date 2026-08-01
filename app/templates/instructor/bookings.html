@@ -1,0 +1,42 @@
+{% extends "instructor/layout.html" %}
+{% set active = "bookings" %}
+{% block title %}Tutor Booking — Instructor{% endblock %}
+{% block instructor_content %}
+<h4 class="fw-bold mb-4">Tutor Booking</h4>
+
+{% if bookings %}
+  {% for b in bookings %}
+    <div class="card card-academy p-4 mb-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="fw-bold mb-1">{{ b.student.full_name if b.student else "Student" }}</h6>
+          <p class="text-muted small mb-1"><i class="bi bi-calendar-event me-1"></i>{{ b.requested_at.strftime('%b %d, %Y %H:%M UTC') if b.requested_at else '' }} &middot; {{ b.duration_minutes }} min</p>
+          {% if b.course %}<p class="text-muted small mb-1">Course: {{ b.course.title }}</p>{% endif %}
+          {% if b.notes %}<p class="small mb-1">"{{ b.notes }}"</p>{% endif %}
+          {% if b.join_url %}<p class="small mb-0"><a href="{{ b.join_url }}" target="_blank">{{ b.join_url }}</a></p>{% endif %}
+        </div>
+        <span class="badge-level text-capitalize">{{ b.status }}</span>
+      </div>
+
+      {% if b.status == 'pending' %}
+        <form method="post" action="{{ url_for('instructor.booking_confirm', booking_id=b.id) }}" class="d-flex gap-2 mt-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="url" name="join_url" class="form-control form-control-sm" placeholder="Meeting join link">
+          <button type="submit" class="btn btn-academy-primary btn-sm text-nowrap">Confirm</button>
+        </form>
+        <form method="post" action="{{ url_for('instructor.booking_cancel', booking_id=b.id) }}" class="mt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link btn-sm text-danger p-0">Decline</button>
+        </form>
+      {% elif b.status == 'confirmed' %}
+        <form method="post" action="{{ url_for('instructor.booking_cancel', booking_id=b.id) }}" class="mt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link btn-sm text-danger p-0">Cancel</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% else %}
+  <p class="text-muted text-center py-4">No booking requests yet.</p>
+{% endif %}
+{% endblock %}

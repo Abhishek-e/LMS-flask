@@ -1,0 +1,110 @@
+{% extends "admin/layout.html" %}
+{% set active = "reports" %}
+{% block title %}Reports — Admin{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-4">Revenue &amp; Purchases</h4>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-3">${{ '%.2f'|format(admin_revenue) }}</div>
+      <div class="text-muted small">Admin revenue (platform share)</div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-3">${{ '%.2f'|format(total_instructor_revenue) }}</div>
+      <div class="text-muted small">Instructor revenue (all instructors)</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Revenue by instructor</h6>
+  {% if instructor_rows %}
+    <table class="table mb-0">
+      <thead><tr><th>Instructor</th><th>Course revenue</th><th>eBook revenue</th><th>Total</th></tr></thead>
+      <tbody>
+        {% for row in instructor_rows %}
+          <tr>
+            <td>{{ row.instructor.full_name }}</td>
+            <td>${{ '%.2f'|format(row.course_revenue) }}</td>
+            <td>${{ '%.2f'|format(row.ebook_revenue) }}</td>
+            <td class="fw-semibold">${{ '%.2f'|format(row.total) }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted mb-0">No instructor revenue recorded yet.</p>
+  {% endif %}
+</div>
+
+{% if pending_payouts %}
+  <div class="card card-academy p-4 mb-4">
+    <h6 class="fw-bold mb-3">Pending payout requests</h6>
+    <table class="table mb-0 align-middle">
+      <thead><tr><th>Instructor</th><th>Method</th><th>Amount</th><th>Requested</th><th>Actions</th></tr></thead>
+      <tbody>
+        {% for p in pending_payouts %}
+          <tr>
+            <td>{{ p.user.full_name if p.user else "—" }}</td>
+            <td class="text-capitalize">{{ p.payment_type.replace('_', ' ') }}</td>
+            <td>${{ '%.2f'|format(p.amount) }}</td>
+            <td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '—' }}</td>
+            <td class="text-nowrap">
+              <form method="post" action="{{ url_for('admin.payout_action', payout_id=p.id, action='approve') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary btn-sm">Approve</button>
+              </form>
+              <form method="post" action="{{ url_for('admin.payout_action', payout_id=p.id, action='reject') }}" class="d-inline">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link btn-sm text-danger">Reject</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<div class="card card-academy p-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Purchase history</h6>
+    <form method="get" class="d-flex gap-2">
+      <select name="type" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="" {{ 'selected' if not filters.type }}>All types</option>
+        <option value="course" {{ 'selected' if filters.type == 'course' }}>Courses</option>
+        <option value="ebook" {{ 'selected' if filters.type == 'ebook' }}>eBooks</option>
+      </select>
+      <select name="gateway" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="" {{ 'selected' if not filters.gateway }}>All gateways</option>
+        <option value="stripe" {{ 'selected' if filters.gateway == 'stripe' }}>Stripe</option>
+        <option value="razorpay" {{ 'selected' if filters.gateway == 'razorpay' }}>Razorpay</option>
+        <option value="free" {{ 'selected' if filters.gateway == 'free' }}>Free</option>
+      </select>
+    </form>
+  </div>
+  {% if purchase_history %}
+    <table class="table mb-0">
+      <thead><tr><th>Item</th><th>Buyer</th><th>Gateway</th><th>Amount</th><th>Admin share</th><th>Instructor share</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for p in purchase_history %}
+          <tr>
+            <td>{{ p.course.title if p.course else (p.ebook.title if p.ebook else "—") }}</td>
+            <td>{{ p.user.full_name if p.user else "—" }}</td>
+            <td class="text-capitalize">{{ p.payment_type }}</td>
+            <td>${{ '%.2f'|format(p.amount) }}</td>
+            <td>${{ '%.2f'|format(p.admin_revenue) }}</td>
+            <td>${{ '%.2f'|format(p.instructor_revenue) }}</td>
+            <td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '—' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted mb-0">No purchases match those filters.</p>
+  {% endif %}
+</div>
+{% endblock %}

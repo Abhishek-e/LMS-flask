@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Create your account — Academy LMS{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card card-academy auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <i class="bi bi-mortarboard-fill" style="font-size:2rem;color:var(--primary)"></i>
+        <h3 class="fw-bold mt-2 mb-0">Create your account</h3>
+        <p class="text-muted">Start learning in under a minute</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            {{ form.first_name.label(class="form-label small fw-semibold") }}
+            {{ form.first_name(class="form-control" + (" is-invalid" if form.first_name.errors else "")) }}
+            {% for error in form.first_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          </div>
+          <div class="col-6">
+            {{ form.last_name.label(class="form-label small fw-semibold") }}
+            {{ form.last_name(class="form-control" + (" is-invalid" if form.last_name.errors else "")) }}
+            {% for error in form.last_name.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+          </div>
+        </div>
+
+        <div class="mb-3">
+          {{ form.email.label(class="form-label small fw-semibold") }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com") }}
+          {% for error in form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-3">
+          {{ form.password.label(class="form-label small fw-semibold") }}
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else ""), placeholder="At least 8 characters") }}
+          {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-4">
+          {{ form.confirm_password.label(class="form-label small fw-semibold") }}
+          {{ form.confirm_password(class="form-control" + (" is-invalid" if form.confirm_password.errors else "")) }}
+          {% for error in form.confirm_password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+        </div>
+
+        {{ form.submit(class="btn btn-academy-primary w-100 py-2") }}
+      </form>
+
+      <p class="text-center text-muted mt-4 mb-0 small">
+        Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold" style="color:var(--primary)">Log in</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="card card-academy p-3">
+          <div class="text-center p-3 mb-2 border-bottom">
+            <div class="icon-circle mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+              {% if current_user.image %}<img src="{{ current_user.image }}" class="rounded-circle" width="72" height="72" alt="">{% else %}<i class="bi bi-person-fill"></i>{% endif %}
+            </div>
+            <div class="fw-bold">{{ current_user.full_name or "Admin" }}</div>
+            <div class="text-muted small text-truncate">{{ current_user.email }}</div>
+            <span class="badge-level mt-2 d-inline-block">Admin</span>
+          </div>
+          {% include "admin/_sidebar_nav.html" %}
+          <hr>
+          {% if current_user.is_instructor %}
+            <a href="{{ url_for('instructor.overview') }}" class="btn btn-academy-outline btn-sm w-100 mb-2"><i class="bi bi-arrow-left-right me-1"></i>Switch to instructor view</a>
+          {% endif %}
+          <a href="{{ url_for('dashboard.my_courses') }}" class="btn btn-academy-outline btn-sm w-100"><i class="bi bi-arrow-left-right me-1"></i>Switch to student view</a>
+        </div>
+      </div>
+      <div class="col-lg-9">
+        {% block admin_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

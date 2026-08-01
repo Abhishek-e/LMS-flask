@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <h1 class="section-title mb-4" data-aos="fade-up">Your Cart</h1>
+    {% if courses %}
+      <div class="row g-4">
+        <div class="col-lg-8" data-aos="fade-up">
+          {% for course in courses %}
+            <div class="card card-academy p-3 mb-3 d-flex flex-row align-items-center gap-3">
+              <div class="course-card-thumb" style="width:120px;height:70px;aspect-ratio:unset;border-radius:12px;flex-shrink:0;">
+                {% if course.thumbnail %}<img src="{{ course.thumbnail }}" alt="">{% else %}<i class="bi bi-mortarboard"></i>{% endif %}
+              </div>
+              <div class="flex-grow-1">
+                <a href="{{ url_for('courses.detail', course_id=course.id, slug=course.slug) }}" class="text-reset fw-semibold text-decoration-none">{{ course.title }}</a>
+                <div class="text-muted small">{{ course.instructor.full_name if course.instructor else "Academy LMS" }}</div>
+              </div>
+              <div class="text-end">
+                {% if course.discount_flag %}
+                  <div class="price-current">${{ '%.2f'|format(course.discounted_price) }}</div>
+                  <div class="price-original">${{ '%.2f'|format(course.price) }}</div>
+                {% else %}
+                  <div class="price-current">${{ '%.2f'|format(course.price or 0) }}</div>
+                {% endif %}
+              </div>
+              <form method="post" action="{{ url_for('cart.remove', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link text-danger" title="Remove"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
+          <div class="card card-academy p-4">
+            <h5 class="fw-bold mb-3">Order summary</h5>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>${{ '%.2f'|format(subtotal) }}</span></div>
+            {% if coupon %}
+              <div class="d-flex justify-content-between mb-2 text-success"><span>Coupon ({{ coupon.code }})</span><span>-${{ '%.2f'|format(discount) }}</span></div>
+            {% endif %}
+            <hr>
+            <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>${{ '%.2f'|format(total) }}</span></div>
+
+            <form method="post" action="{{ url_for('cart.apply_coupon') }}" class="d-flex gap-2 mb-3">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="text" name="coupon_code" class="form-control" placeholder="Coupon code" value="{{ coupon.code if coupon else '' }}">
+              <button type="submit" class="btn btn-academy-outline">Apply</button>
+            </form>
+
+            <a href="{{ url_for('checkout.checkout') }}" class="btn btn-academy-primary w-100">Proceed to checkout</a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center py-5" data-aos="fade-up">
+        <i class="bi bi-cart" style="font-size:2.5rem;color:var(--primary-light);"></i>
+        <p class="text-muted mt-3">Your cart is empty.</p>
+        <a href="{{ url_for('courses.catalog') }}" class="btn btn-academy-primary">Browse courses</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

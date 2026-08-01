@@ -1,0 +1,123 @@
+{% extends "admin/layout.html" %}
+{% set active = "overview" %}
+{% block title %}Admin Dashboard — Academy LMS{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-4">Dashboard</h4>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_courses }}">0</span></div>
+      <div class="text-muted small">Courses</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_instructors }}">0</span></div>
+      <div class="text-muted small">Instructors</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_students }}">0</span></div>
+      <div class="text-muted small">Students</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_ebooks }}">0</span></div>
+      <div class="text-muted small">eBooks</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_live_classes }}">0</span></div>
+      <div class="text-muted small">Live Classes</div>
+    </div>
+  </div>
+  <div class="col-md-2 col-4">
+    <div class="card card-academy p-3 text-center">
+      <div class="fw-bold fs-3"><span data-count-to="{{ total_coupons }}">0</span></div>
+      <div class="text-muted small">Coupons</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-3">${{ '%.2f'|format(admin_revenue) }}</div>
+      <div class="text-muted small">Admin revenue</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-3">${{ '%.2f'|format(instructor_revenue) }}</div>
+      <div class="text-muted small">Instructor revenue</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-3">${{ '%.2f'|format(total_revenue) }}</div>
+      <div class="text-muted small">Total revenue</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Earnings over time (last 6 months)</h6>
+  {% if earnings_series %}
+    <div class="d-flex align-items-end gap-3" style="height:160px;">
+      {% for point in earnings_series %}
+        <div class="d-flex flex-column align-items-center justify-content-end h-100 flex-fill">
+          <div class="small fw-semibold mb-1">${{ '%.0f'|format(point.value) }}</div>
+          <div style="width:100%;max-width:48px;background:linear-gradient(180deg, var(--primary-light), var(--primary));border-radius:8px 8px 0 0;height:{{ (point.value / max_earning * 100) | round | int }}%;min-height:4px;"></div>
+          <div class="text-muted small mt-2">{{ point.label }}</div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted mb-0">No revenue recorded in the last 6 months yet.</p>
+  {% endif %}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card card-academy p-4 h-100">
+      <h6 class="fw-bold mb-3">Recent enrollments</h6>
+      {% if recent_enrollments %}
+        <ul class="list-group list-group-flush">
+          {% for e in recent_enrollments %}
+            <li class="list-group-item px-0">
+              <div>{{ e.user.full_name if e.user else "Student" }} enrolled in <strong>{{ e.course.title if e.course else "" }}</strong></div>
+              <div class="text-muted small">{{ e.date_added.strftime('%b %d, %Y') if e.date_added else '' }}</div>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No enrollments yet.</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-academy p-4 h-100">
+      <h6 class="fw-bold mb-3">Recent payments</h6>
+      {% if recent_payments %}
+        <ul class="list-group list-group-flush">
+          {% for p in recent_payments %}
+            <li class="list-group-item px-0 d-flex justify-content-between align-items-center">
+              <div>
+                <div>{{ p.course.title if p.course else (p.ebook.title if p.ebook else "—") }}</div>
+                <div class="text-muted small text-capitalize">{{ p.payment_type }} &middot; {{ p.date_added.strftime('%b %d, %Y') if p.date_added else '' }}</div>
+              </div>
+              <span class="fw-semibold">${{ '%.2f'|format(p.amount) }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted mb-0">No payments yet.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

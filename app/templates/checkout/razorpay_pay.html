@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Pay with Razorpay — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container text-center" style="max-width: 480px;">
+    <i class="bi bi-wallet2" style="font-size:2.5rem;color:var(--primary);"></i>
+    <h1 class="section-title mt-3">Opening Razorpay…</h1>
+    <p class="text-muted">If the payment window didn't open, <button id="retry-btn" class="btn btn-link p-0 align-baseline">click here</button>.</p>
+    <a href="{{ url_for('checkout.checkout') }}" class="btn btn-academy-outline mt-3">Cancel</a>
+  </div>
+</section>
+
+<form id="verify-form" method="post" action="{{ url_for('checkout.razorpay_verify') }}" class="d-none">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="razorpay_order_id" id="razorpay_order_id">
+  <input type="hidden" name="razorpay_payment_id" id="razorpay_payment_id">
+  <input type="hidden" name="razorpay_signature" id="razorpay_signature">
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+function openRazorpay() {
+  var rzp = new Razorpay({
+    key: {{ key_id|tojson }},
+    amount: {{ (amount * 100)|round|int }},
+    currency: "INR",
+    name: "Academy LMS",
+    description: "Course purchase",
+    order_id: {{ order.id|tojson }},
+    handler: function (response) {
+      document.getElementById("razorpay_order_id").value = response.razorpay_order_id;
+      document.getElementById("razorpay_payment_id").value = response.razorpay_payment_id;
+      document.getElementById("razorpay_signature").value = response.razorpay_signature;
+      document.getElementById("verify-form").submit();
+    },
+    modal: {
+      ondismiss: function () {}
+    }
+  });
+  rzp.open();
+}
+document.getElementById("retry-btn").addEventListener("click", openRazorpay);
+openRazorpay();
+</script>
+{% endblock %}

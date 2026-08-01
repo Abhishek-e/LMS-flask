@@ -1,0 +1,89 @@
+{% extends "instructor/layout.html" %}
+{% set active = "ebooks" %}
+{% block title %}eBooks — Instructor{% endblock %}
+{% block instructor_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">eBooks</h4>
+  <button class="btn btn-academy-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addEbook"><i class="bi bi-plus-lg me-1"></i>Add eBook</button>
+</div>
+
+<div class="card card-academy p-4 text-center mb-4">
+  <div class="fw-bold fs-3">${{ '%.2f'|format(total_earnings) }}</div>
+  <div class="text-muted small">Total eBook earnings</div>
+</div>
+
+<div class="collapse mb-4" id="addEbook">
+  <div class="card card-academy p-4">
+    <h6 class="fw-bold mb-3">Add an eBook</h6>
+    <form method="post" action="{{ url_for('instructor.ebook_new') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" class="form-control" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">Description</label>
+        <textarea name="description" class="form-control" rows="3"></textarea>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Cover image URL</label>
+          <input type="url" name="cover_image" class="form-control" placeholder="https://">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">File URL (PDF, ePub, etc.)</label>
+          <input type="url" name="file_url" class="form-control" placeholder="https://">
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Category</label>
+          <select name="category_id" class="form-select">
+            <option value="">None</option>
+            {% for cat in categories %}<option value="{{ cat.id }}">{{ cat.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Price (USD)</label>
+          <input type="number" name="price" class="form-control" min="0" step="0.01" value="0">
+        </div>
+      </div>
+      <div class="form-check form-switch mb-3">
+        <input type="checkbox" name="is_free" class="form-check-input" id="ebookFree">
+        <label class="form-check-label" for="ebookFree">This eBook is free</label>
+      </div>
+      <button type="submit" class="btn btn-academy-primary">Add eBook</button>
+    </form>
+  </div>
+</div>
+
+{% if ebooks %}
+  <div class="row g-4">
+    {% for ebook in ebooks %}
+      <div class="col-md-6">
+        <div class="card card-academy h-100">
+          <div class="course-card-thumb">
+            {% if ebook.cover_image %}<img src="{{ ebook.cover_image }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+          </div>
+          <div class="card-body">
+            <span class="badge-level text-capitalize mb-2 d-inline-block">{{ ebook.status }}</span>
+            <h6 class="fw-bold mb-1">{{ ebook.title }}</h6>
+            <p class="text-muted small mb-1">{{ sales_counts.get(ebook.id, 0) }} sold &middot; ${{ '%.2f'|format(earnings.get(ebook.id, 0)) }} earned</p>
+            <p class="fw-semibold mb-3">{{ "Free" if ebook.is_free else "$%.2f"|format(ebook.price or 0) }}</p>
+            <form method="post" action="{{ url_for('instructor.ebook_publish', ebook_id=ebook.id) }}" class="d-inline">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-academy-outline btn-sm">{{ "Unpublish" if ebook.status == "active" else "Publish" }}</button>
+            </form>
+            <form method="post" action="{{ url_for('instructor.ebook_delete', ebook_id=ebook.id) }}" class="d-inline" onsubmit="return confirm('Delete this eBook?');">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-muted text-center py-4">No eBooks yet.</p>
+{% endif %}
+{% endblock %}

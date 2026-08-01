@@ -1,0 +1,235 @@
+/* ============================================================
+   Theme Two — modern SaaS skin (shuffle.dev-inspired)
+   Loaded only when Settings.active_theme == "theme2" (see base.html).
+   Redefines the same CSS custom properties used throughout style.css,
+   plus a few component overrides variables can't reach, so every
+   shared component (buttons, cards, nav, badges, footer) re-skins
+   platform-wide without touching each template.
+   ============================================================ */
+
+:root[data-theme="theme2"] {
+  --primary: #4338ca;
+  --primary-dark: #3730a3;
+  --primary-light: #818cf8;
+  --primary-bg-soft: #eef2ff;
+  --emerald: #10b981;
+  --emerald-dark: #059669;
+  --ink: #0f172a;
+  --surface-ink: #0f172a;
+  --gray-600: #475569;
+  --gray-100: #f1f5f9;
+  --radius-lg: 18px;
+  --radius-pill: 10px;
+  --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 6px rgba(15, 23, 42, 0.05);
+  --shadow-lift: 0 16px 32px rgba(67, 56, 202, 0.14);
+}
+
+[data-theme="theme2"] body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- Navbar: bordered/blurred instead of shadowed ---------- */
+[data-theme="theme2"] .navbar-academy {
+  box-shadow: none;
+  border-bottom: 1px solid var(--gray-100);
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: saturate(180%) blur(10px);
+  -webkit-backdrop-filter: saturate(180%) blur(10px);
+}
+
+/* ---------- Buttons: flat rounded-xl weight instead of pill glow ---------- */
+[data-theme="theme2"] .btn-academy-primary {
+  background: var(--primary);
+  box-shadow: none;
+}
+
+[data-theme="theme2"] .btn-academy-primary:hover {
+  background: var(--primary-dark);
+  box-shadow: var(--shadow-lift);
+}
+
+[data-theme="theme2"] .btn-academy-outline {
+  border-width: 1.5px;
+}
+
+/* ---------- Cards: thin border, flatter shadow ---------- */
+[data-theme="theme2"] .card-academy {
+  border: 1px solid var(--gray-100);
+}
+
+[data-theme="theme2"] .card-academy:hover {
+  transform: translateY(-3px);
+}
+
+[data-theme="theme2"] .auth-card,
+[data-theme="theme2"] .filter-panel {
+  border: 1px solid var(--gray-100);
+}
+
+/* ---------- Hero (legacy template, used when a theme2 page has no bespoke hero) ---------- */
+[data-theme="theme2"] .hero-academy {
+  background: radial-gradient(circle at 12% 15%, #eef2ff 0%, #ffffff 55%),
+    linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+}
+
+/* ---------- Footer ---------- */
+[data-theme="theme2"] .footer-academy .social-icon:hover {
+  background: var(--emerald);
+}
+
+/* ============================================================
+   Home (Theme Two) — new page-specific components, used by
+   main/home_theme2.html only.
+   ============================================================ */
+
+[data-theme="theme2"] .announce-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--primary-bg-soft);
+  color: var(--primary);
+  border-radius: var(--radius-pill);
+  padding: 0.4rem 0.9rem 0.4rem 0.5rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+[data-theme="theme2"] .announce-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald);
+  display: inline-block;
+}
+
+[data-theme="theme2"] .gradient-text {
+  background: linear-gradient(135deg, var(--primary), var(--emerald));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-theme="theme2"] .hero-shuffle {
+  padding: 4.5rem 0 3rem;
+  background: radial-gradient(700px 300px at 85% -10%, rgba(16, 185, 129, 0.1), transparent 60%),
+    radial-gradient(700px 300px at 10% -10%, rgba(67, 56, 202, 0.1), transparent 60%);
+}
+
+[data-theme="theme2"] .browser-mockup {
+  border-radius: 16px;
+  border: 1px solid var(--gray-100);
+  box-shadow: var(--shadow-lift);
+  overflow: hidden;
+  background: #fff;
+}
+
+[data-theme="theme2"] .browser-mockup .mockup-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0.7rem 0.9rem;
+  background: var(--gray-100);
+  border-bottom: 1px solid #e5e9f0;
+}
+
+[data-theme="theme2"] .browser-mockup .mockup-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #cbd5e1;
+}
+
+[data-theme="theme2"] .browser-mockup .mockup-body {
+  padding: 1.5rem;
+}
+
+[data-theme="theme2"] .floating-chip {
+  position: absolute;
+  background: #fff;
+  border: 1px solid var(--gray-100);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lift);
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  animation: float2 5s ease-in-out infinite;
+}
+
+@keyframes float2 {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+[data-theme="theme2"] .stat-strip {
+  border-top: 1px solid var(--gray-100);
+  border-bottom: 1px solid var(--gray-100);
+  padding: 2rem 0;
+}
+
+[data-theme="theme2"] .bento-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: minmax(160px, auto);
+  gap: 1rem;
+}
+
+[data-theme="theme2"] .bento-tile {
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  background: #fff;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+[data-theme="theme2"] .bento-tile:hover {
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+[data-theme="theme2"] .bento-tile.span-2 {
+  grid-column: span 2;
+}
+
+[data-theme="theme2"] .tile-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  background: var(--primary-bg-soft);
+  color: var(--primary);
+  margin-bottom: 0.9rem;
+}
+
+[data-theme="theme2"] .step-num {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--surface-ink);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+[data-theme="theme2"] .cta-banner-2 {
+  border-radius: 24px;
+  background: linear-gradient(135deg, var(--primary), var(--emerald-dark));
+  position: relative;
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  [data-theme="theme2"] .bento-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  [data-theme="theme2"] .bento-tile.span-2 {
+    grid-column: span 2;
+  }
+}

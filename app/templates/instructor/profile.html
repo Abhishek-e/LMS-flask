@@ -1,0 +1,89 @@
+{% extends "instructor/layout.html" %}
+{% set active = "profile" %}
+{% block title %}My Profile — Instructor{% endblock %}
+{% block instructor_content %}
+<h4 class="fw-bold mb-4">My Profile</h4>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Details</h6>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">First name</label>
+        <input type="text" name="first_name" class="form-control" value="{{ current_user.first_name or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Last name</label>
+        <input type="text" name="last_name" class="form-control" value="{{ current_user.last_name or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Email</label>
+        <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Headline</label>
+        <input type="text" name="title" class="form-control" value="{{ current_user.title or '' }}" placeholder="e.g. Senior Web Developer">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Phone</label>
+        <input type="text" name="phone" class="form-control" value="{{ current_user.phone or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Address</label>
+        <input type="text" name="address" class="form-control" value="{{ current_user.address or '' }}">
+      </div>
+      <div class="col-12">
+        <label class="form-label">Bio</label>
+        <textarea name="biography" class="form-control" rows="4">{{ current_user.biography or '' }}</textarea>
+      </div>
+    </div>
+
+    <h6 class="fw-bold mt-4 mb-3">Public links</h6>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label"><i class="bi bi-globe me-1"></i>Website</label>
+        <input type="url" name="social_website" class="form-control" value="{{ social_links.get('website', '') }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"><i class="bi bi-linkedin me-1"></i>LinkedIn</label>
+        <input type="url" name="social_linkedin" class="form-control" value="{{ social_links.get('linkedin', '') }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"><i class="bi bi-twitter-x me-1"></i>Twitter / X</label>
+        <input type="url" name="social_twitter" class="form-control" value="{{ social_links.get('twitter', '') }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label"><i class="bi bi-github me-1"></i>GitHub</label>
+        <input type="url" name="social_github" class="form-control" value="{{ social_links.get('github', '') }}">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-academy-primary mt-4">Save changes</button>
+  </form>
+</div>
+
+<div class="card card-academy p-4">
+  <h6 class="fw-bold mb-3">Change password</h6>
+  <form method="post" action="{{ url_for('instructor.change_password') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Current password</label>
+        <input type="password" name="current_password" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">New password</label>
+        <input type="password" name="new_password" class="form-control" minlength="8" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Confirm new password</label>
+        <input type="password" name="confirm_password" class="form-control" minlength="8" required>
+      </div>
+    </div>
+    <button type="submit" class="btn btn-academy-outline mt-4">Update password</button>
+  </form>
+</div>
+
+{% include "auth/_active_sessions.html" %}
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ ebook.title }} — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8" data-aos="fade-up">
+        <h1 class="fw-bold">{{ ebook.title }}</h1>
+        <p class="text-muted small">by {{ ebook.instructor.full_name if ebook.instructor else "Academy LMS" }}</p>
+        {% if ebook.description %}<p class="lead">{{ ebook.description }}</p>{% endif %}
+      </div>
+      <div class="col-lg-4">
+        <div class="card card-academy p-0" data-aos="fade-up" data-aos-delay="100">
+          <div class="course-card-thumb" style="aspect-ratio: 3/4;">
+            {% if ebook.cover_image %}<img src="{{ ebook.cover_image }}" alt="">{% else %}<i class="bi bi-book"></i>{% endif %}
+          </div>
+          <div class="p-4">
+            <div class="mb-3">
+              <span class="price-current fs-3">{{ "Free" if ebook.is_free else "$%.2f"|format(ebook.discounted_price if ebook.discount_flag else (ebook.price or 0)) }}</span>
+            </div>
+
+            {% if owned %}
+              <a href="{{ ebook.file_url }}" target="_blank" class="btn btn-academy-primary w-100">Read now</a>
+            {% elif ebook.is_free %}
+              <form method="post" action="{{ url_for('ebooks.buy_free', ebook_id=ebook.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary w-100">Get for free</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('ebooks.stripe_start', ebook_id=ebook.id) }}" class="mb-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary w-100">Buy with Stripe</button>
+              </form>
+              <form method="post" action="{{ url_for('ebooks.razorpay_start', ebook_id=ebook.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-outline w-100">Buy with Razorpay</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-3">
+        <div class="card card-academy p-3">
+          <div class="text-center p-3 mb-2 border-bottom">
+            <div class="icon-circle mx-auto mb-3" style="width:72px;height:72px;font-size:1.8rem;">
+              {% if current_user.image %}<img src="{{ current_user.image }}" class="rounded-circle" width="72" height="72" alt="">{% else %}<i class="bi bi-person-fill"></i>{% endif %}
+            </div>
+            <div class="fw-bold">{{ current_user.full_name or "Student" }}</div>
+            <div class="text-muted small text-truncate">{{ current_user.email }}</div>
+          </div>
+          <ul class="nav flex-column pt-2">
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'my_courses' }}" href="{{ url_for('dashboard.my_courses') }}"><i class="bi bi-collection-play me-2"></i>My Courses</a></li>
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'ebooks' }}" href="{{ url_for('dashboard.ebooks') }}"><i class="bi bi-book me-2"></i>My eBooks</a></li>
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'messages' }}" href="{{ url_for('messaging.inbox') }}"><i class="bi bi-chat-dots me-2"></i>Messages</a></li>
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'purchases' }}" href="{{ url_for('dashboard.purchases') }}"><i class="bi bi-receipt me-2"></i>Purchase History</a></li>
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'badges' }}" href="{{ url_for('dashboard.badges') }}"><i class="bi bi-award me-2"></i>Badges</a></li>
+            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'account' }}" href="{{ url_for('dashboard.account') }}"><i class="bi bi-person-gear me-2"></i>Account</a></li>
+          </ul>
+          {% if current_user.is_admin or current_user.is_instructor %}
+            <hr>
+            {% if current_user.is_admin %}
+              <a href="{{ url_for('admin.overview') }}" class="btn btn-academy-outline btn-sm w-100 mb-2"><i class="bi bi-arrow-left-right me-1"></i>Switch to admin view</a>
+            {% endif %}
+            {% if current_user.is_instructor %}
+              <a href="{{ url_for('instructor.overview') }}" class="btn btn-academy-outline btn-sm w-100"><i class="bi bi-arrow-left-right me-1"></i>Switch to instructor view</a>
+            {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-9">
+        {% block dashboard_content %}{% endblock %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

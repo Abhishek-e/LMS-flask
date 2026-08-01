@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Academy LMS — Learn without limits{% endblock %}
+
+{% block content %}
+
+<section class="hero-academy position-relative">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6" data-aos="fade-up">
+        {% if site_tagline %}<p class="text-uppercase fw-bold small mb-2" style="color:var(--primary);letter-spacing:.06em;">{{ site_tagline }}</p>{% endif %}
+        <h1>Start learning from the <span style="color:var(--primary)">best platform</span></h1>
+        <p class="lead mt-3">Study any topic, at any pace. Build real skills with structured courses, hands-on quizzes, and instructors who actually respond.</p>
+        <div class="d-flex gap-3 mt-4">
+          {% if current_user.is_authenticated %}
+            <a href="#" class="btn btn-academy-primary btn-lg">Browse courses</a>
+          {% else %}
+            <a href="{{ url_for('auth.signup') }}" class="btn btn-academy-primary btn-lg">Get started free</a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-academy-outline btn-lg">Log in</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-6 position-relative" data-aos="fade-left" data-aos-delay="150">
+        <svg viewBox="0 0 480 420" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;">
+          <defs>
+            <linearGradient id="blob1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#a78bfa"/>
+              <stop offset="100%" stop-color="#7c3aed"/>
+            </linearGradient>
+            <linearGradient id="blob2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#fbbf24"/>
+            </linearGradient>
+          </defs>
+          <path fill="#ede9fe" d="M240,40 C340,40 430,110 430,220 C430,320 350,390 240,390 C130,390 50,320 50,220 C50,110 140,40 240,40 Z"/>
+          <rect x="130" y="120" width="220" height="150" rx="20" fill="#fff" filter="drop-shadow(0 12px 24px rgba(124,58,237,0.15))"/>
+          <rect x="155" y="150" width="170" height="14" rx="7" fill="#ede9fe"/>
+          <rect x="155" y="178" width="130" height="14" rx="7" fill="#ede9fe"/>
+          <rect x="155" y="216" width="90" height="34" rx="17" fill="url(#blob1)"/>
+          <circle cx="360" cy="120" r="34" fill="url(#blob2)"/>
+          <circle cx="110" cy="290" r="26" fill="url(#blob1)" opacity="0.8"/>
+          <path d="M330 100 l6 14 14 6 -14 6 -6 14 -6 -14 -14 -6 14 -6 z" fill="#fff"/>
+        </svg>
+
+        <div class="hero-badge-floating" style="top: 8%; left: -4%;">
+          <div class="icon-circle"><i class="bi bi-mortarboard-fill"></i></div>
+          <div>
+            <div class="fw-bold small">Expert</div>
+            <div class="text-muted small">Instructors</div>
+          </div>
+        </div>
+        <div class="hero-badge-floating" style="bottom: 6%; right: -2%; animation-delay: 1.5s;">
+          <div class="icon-circle"><i class="bi bi-patch-check-fill"></i></div>
+          <div>
+            <div class="fw-bold small">Certificates</div>
+            <div class="text-muted small">On completion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if slides %}
+<section class="py-4">
+  <div class="container">
+    <div id="homeSlider" class="carousel slide rounded-4 overflow-hidden" data-bs-ride="carousel" style="box-shadow:var(--shadow-soft);">
+      <div class="carousel-inner">
+        {% for slide in slides %}
+          <div class="carousel-item {{ 'active' if loop.first }}">
+            <img src="{{ slide.image }}" class="d-block w-100" style="max-height:360px;object-fit:cover;" alt="{{ slide.title }}">
+            {% if slide.title or slide.subtitle %}
+              <div class="carousel-caption d-none d-md-block">
+                {% if slide.title %}<h5>{{ slide.title }}</h5>{% endif %}
+                {% if slide.subtitle %}<p>{{ slide.subtitle }}</p>{% endif %}
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+      {% if slides|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#homeSlider" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon"></span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#homeSlider" data-bs-slide="next">
+          <span class="carousel-control-next-icon"></span>
+        </button>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="py-5 mt-4">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h2 class="section-title">Why learn with us</h2>
+      <p class="section-subtitle">Everything you need to go from curious to capable</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up">
+        <div class="card card-academy h-100 p-4 text-center">
+          <div class="icon-circle mx-auto mb-3" style="width:56px;height:56px;font-size:1.5rem;">
+            <i class="bi bi-clock-history"></i>
+          </div>
+          <h5 class="fw-bold">Learn at your pace</h5>
+          <p class="text-muted mb-0">Lifetime access to every course you enroll in — pause, rewind, and pick up whenever you're ready.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="card card-academy h-100 p-4 text-center">
+          <div class="icon-circle mx-auto mb-3" style="width:56px;height:56px;font-size:1.5rem;">
+            <i class="bi bi-person-video3"></i>
+          </div>
+          <h5 class="fw-bold">Expert instructors</h5>
+          <p class="text-muted mb-0">Courses built and taught by working practitioners, not just readers of a script.</p>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="card card-academy h-100 p-4 text-center">
+          <div class="icon-circle mx-auto mb-3" style="width:56px;height:56px;font-size:1.5rem;">
+            <i class="bi bi-patch-check"></i>
+          </div>
+          <h5 class="fw-bold">Quizzes &amp; badges</h5>
+          <p class="text-muted mb-0">Track real progress with graded quizzes, completion badges, and shareable certificates.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% if not current_user.is_authenticated %}
+<section class="py-5">
+  <div class="container">
+    <div class="rounded-4 p-5 text-center text-white" style="background:linear-gradient(135deg, var(--primary), var(--primary-dark));" data-aos="zoom-in">
+      <h2 class="fw-bold mb-2">Ready to start learning?</h2>
+      <p class="mb-4 opacity-75">Create a free account in seconds — no credit card required.</p>
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-light btn-lg rounded-pill fw-semibold px-4">Join Academy LMS</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}

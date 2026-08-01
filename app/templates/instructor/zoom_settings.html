@@ -1,0 +1,64 @@
+{% extends "instructor/layout.html" %}
+{% set active = "zoom" %}
+{% block title %}Zoom Class Settings — Instructor{% endblock %}
+{% block instructor_content %}
+<h4 class="fw-bold mb-1">Zoom Class Settings</h4>
+<p class="text-muted mb-4">There's no live Zoom account connection here — schedule the meeting in your own Zoom account, then paste the join link below so students can find it on the course page. Times are in UTC.</p>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Schedule a class</h6>
+  {% if courses %}
+    <form method="post" class="row g-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-6">
+        <label class="form-label">Course</label>
+        <select name="course_id" class="form-select" required>
+          {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Class title</label>
+        <input type="text" name="title" class="form-control" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Date &amp; time (UTC)</label>
+        <input type="datetime-local" name="scheduled_at" class="form-control" required>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">Minutes</label>
+        <input type="number" name="duration_minutes" class="form-control" value="60" min="15">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Zoom join link</label>
+        <input type="url" name="join_url" class="form-control" placeholder="https://zoom.us/j/...">
+      </div>
+      <div class="col-12">
+        <button type="submit" class="btn btn-academy-primary">Schedule class</button>
+      </div>
+    </form>
+  {% else %}
+    <p class="text-muted mb-0">Create a course first.</p>
+  {% endif %}
+</div>
+
+<div class="card card-academy p-4">
+  <h6 class="fw-bold mb-3">Scheduled classes</h6>
+  {% if classes %}
+    {% for c in classes %}
+      <div class="d-flex justify-content-between align-items-center py-2 {{ '' if loop.last else 'border-bottom' }}">
+        <div>
+          <div class="fw-semibold">{{ c.title }}</div>
+          <div class="text-muted small">{{ c.course.title if c.course else "" }} &middot; {{ c.scheduled_at.strftime('%b %d, %Y %H:%M UTC') if c.scheduled_at else '' }}</div>
+          {% if c.join_url %}<a href="{{ c.join_url }}" target="_blank" class="small">{{ c.join_url }}</a>{% endif %}
+        </div>
+        <form method="post" action="{{ url_for('instructor.zoom_class_delete', class_id=c.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-link btn-sm text-danger">Remove</button>
+        </form>
+      </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-muted mb-0">No classes scheduled yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

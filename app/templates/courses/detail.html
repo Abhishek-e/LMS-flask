@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} — Academy LMS{% endblock %}
+
+{% block content %}
+<section class="py-5" style="background:var(--primary-bg-soft);">
+  <div class="container">
+    <nav class="small text-muted mb-3" data-aos="fade-up">
+      <a href="{{ url_for('courses.catalog') }}" class="text-muted">Courses</a>
+      {% if course.category %} &raquo; <a href="{{ url_for('courses.catalog', category=course.category.slug) }}" class="text-muted">{{ course.category.name }}</a>{% endif %}
+    </nav>
+    <div class="row g-5">
+      <div class="col-lg-8" data-aos="fade-up">
+        <div class="d-flex align-items-center gap-2 mb-3">
+          {% if course.level %}<span class="badge-level">{{ course.level }}</span>{% endif %}
+          {% if course.is_free_course %}<span class="badge-free">Free</span>{% endif %}
+        </div>
+        <h1 class="fw-bold">{{ course.title }}</h1>
+        <p class="lead text-muted">{{ course.short_description }}</p>
+        <div class="d-flex flex-wrap align-items-center gap-3 small">
+          {% if rating_count %}
+            <span class="rating-stars">
+              {% for i in range(5) %}<i class="bi bi-star-fill{{ '' if i < avg_rating|round(0, 'floor') else ' text-muted opacity-25' }}"></i>{% endfor %}
+            </span>
+            <span class="text-muted">{{ avg_rating }} ({{ rating_count }} review{{ '' if rating_count == 1 else 's' }})</span>
+          {% else %}
+            <span class="text-muted">No reviews yet</span>
+          {% endif %}
+          <span class="text-muted"><i class="bi bi-collection-play me-1"></i>{{ lesson_count }} lessons</span>
+          {% if course.language %}<span class="text-muted"><i class="bi bi-translate me-1"></i>{{ course.language }}</span>{% endif %}
+        </div>
+        <p class="mt-3 mb-0">
+          Created by <a href="#instructor">{{ course.instructor.full_name if course.instructor else "Academy LMS" }}</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row g-5">
+      <div class="col-lg-8">
+
+        {% if outcomes %}
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">What you'll learn</h5>
+          <div class="row">
+            {% for item in outcomes %}
+              <div class="col-md-6 d-flex gap-2 mb-2">
+                <i class="bi bi-check-circle-fill text-success mt-1"></i><span>{{ item }}</span>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Curriculum</h5>
+          <p class="text-muted small mb-3">{{ course.curriculum_sections|length }} sections &middot; {{ lesson_count }} lessons</p>
+          <div class="accordion" id="curriculumAccordion">
+            {% for sec in course.curriculum_sections %}
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button" data-bs-toggle="collapse" data-bs-target="#sec{{ sec.id }}">
+                    {{ sec.title }} <span class="text-muted small ms-2">({{ sec.lessons|length }} lessons)</span>
+                  </button>
+                </h2>
+                <div id="sec{{ sec.id }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#curriculumAccordion">
+                  <div class="accordion-body p-0">
+                    <ul class="list-group list-group-flush">
+                      {% for lesson in sec.lessons %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                          <span>
+                            <i class="bi {{ 'bi-play-circle' if lesson.lesson_type == 'video' else 'bi-file-text' if lesson.lesson_type == 'text' else 'bi-patch-question' if lesson.lesson_type == 'quiz' else 'bi-file-earmark' }} me-2 text-muted"></i>
+                            {{ lesson.title }}
+                            {% if lesson.is_free %}<span class="badge-free ms-2">Preview</span>{% endif %}
+                          </span>
+                          <span class="text-muted small">{{ lesson.duration or '' }}</span>
+                        </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {% if requirements %}
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Requirements</h5>
+          <ul class="mb-0">
+            {% for item in requirements %}<li>{{ item }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% if course.description %}
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Description</h5>
+          <div>{{ course.description|safe }}</div>
+        </div>
+        {% endif %}
+
+        <div class="card card-academy p-4 mb-4" id="instructor" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Instructor</h5>
+          {% if course.instructor %}
+            <div class="d-flex align-items-center gap-3">
+              <div class="icon-circle" style="width:56px;height:56px;font-size:1.4rem;">
+                {% if course.instructor.image %}<img src="{{ course.instructor.image }}" class="rounded-circle" width="56" height="56" alt="">{% else %}<i class="bi bi-person-fill"></i>{% endif %}
+              </div>
+              <div>
+                <div class="fw-bold">{{ course.instructor.full_name }}</div>
+                <div class="text-muted small">{{ course.instructor.title or "Instructor" }}</div>
+              </div>
+            </div>
+            {% if course.instructor.biography %}<p class="mt-3 mb-0">{{ course.instructor.biography }}</p>{% endif %}
+          {% else %}
+            <p class="text-muted mb-0">Academy LMS</p>
+          {% endif %}
+        </div>
+
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Reviews</h5>
+          {% if reviews %}
+            {% for r in reviews %}
+              <div class="d-flex gap-3 mb-3 pb-3 border-bottom">
+                <div class="icon-circle" style="width:40px;height:40px;font-size:1rem;flex-shrink:0;"><i class="bi bi-person-fill"></i></div>
+                <div>
+                  <div class="fw-semibold">{{ r.user.full_name if r.user else "Student" }}</div>
+                  <div class="rating-stars small">{% for i in range(5) %}<i class="bi bi-star-fill{{ '' if i < r.rating|round(0, 'floor') else ' text-muted opacity-25' }}"></i>{% endfor %}</div>
+                  {% if r.review %}<p class="mb-0 mt-1">{{ r.review }}</p>{% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <p class="text-muted mb-0">No reviews yet — be the first to rate this course.</p>
+          {% endif %}
+        </div>
+
+        {% if faqs %}
+        <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+          <h5 class="fw-bold mb-3">Frequently asked questions</h5>
+          <div class="accordion" id="faqAccordion">
+            {% for faq in faqs %}
+              <div class="accordion-item">
+                <h2 class="accordion-header">
+                  <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+                    {{ faq.question }}
+                  </button>
+                </h2>
+                <div id="faq{{ loop.index }}" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                  <div class="accordion-body">{{ faq.answer }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="card card-academy p-0 sticky-top" style="top: 90px;" data-aos="fade-up">
+          <div class="course-card-thumb" style="aspect-ratio: 16/10;">
+            {% if course.thumbnail %}<img src="{{ course.thumbnail }}" alt="{{ course.title }}">{% else %}<i class="bi bi-mortarboard"></i>{% endif %}
+          </div>
+          <div class="p-4">
+            <div class="d-flex align-items-center gap-2 mb-3">
+              {% if course.is_free_course %}
+                <span class="price-current fs-3">Free</span>
+              {% elif course.discount_flag %}
+                <span class="price-current fs-3">${{ '%.2f'|format(course.discounted_price) }}</span>
+                <span class="price-original">${{ '%.2f'|format(course.price) }}</span>
+              {% else %}
+                <span class="price-current fs-3">${{ '%.2f'|format(course.price or 0) }}</span>
+              {% endif %}
+            </div>
+
+            {% if is_enrolled %}
+              <a href="{{ url_for('learn.start', course_id=course.id) }}" class="btn btn-academy-primary w-100 mb-2">Go to course</a>
+            {% elif course.is_free_course %}
+              <form method="post" action="{{ url_for('courses.enroll_free', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary w-100 mb-2">Enroll for free</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('cart.add', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-primary w-100 mb-2">Add to cart</button>
+              </form>
+            {% endif %}
+
+            {% if not is_enrolled %}
+              <form method="post" action="{{ url_for('cart.wishlist_toggle', course_id=course.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-academy-outline w-100 mb-3"><i class="bi bi-heart me-1"></i>Add to wishlist</button>
+              </form>
+            {% endif %}
+
+            <ul class="list-unstyled small text-muted mb-0">
+              <li class="mb-2"><i class="bi bi-collection-play me-2"></i>{{ lesson_count }} lessons</li>
+              <li class="mb-2"><i class="bi bi-bar-chart me-2"></i>{{ course.level|capitalize if course.level else "All levels" }}</li>
+              {% if course.language %}<li class="mb-2"><i class="bi bi-translate me-2"></i>{{ course.language }}</li>{% endif %}
+              <li class="mb-2"><i class="bi bi-infinity me-2"></i>{{ "Lifetime access" if not course.expiry_period else course.expiry_period ~ " days access" }}</li>
+              {% if current_user.is_authenticated and course.instructor and course.instructor.id != current_user.id %}
+                <li class="mb-2"><a href="{{ url_for('messaging.thread', user_id=course.instructor.id) }}"><i class="bi bi-chat-dots me-2"></i>Message instructor</a></li>
+                <li><a href="{{ url_for('messaging.book_instructor', instructor_id=course.instructor.id) }}"><i class="bi bi-calendar-plus me-2"></i>Book a session</a></li>
+              {% endif %}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

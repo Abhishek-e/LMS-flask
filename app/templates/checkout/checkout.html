@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Checkout — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <h1 class="section-title mb-4" data-aos="fade-up">Checkout</h1>
+
+    <div class="card card-academy p-4 mb-4" data-aos="fade-up">
+      {% for course in courses %}
+        <div class="d-flex justify-content-between align-items-center py-2 {{ 'border-bottom' if not loop.last }}">
+          <span>{{ course.title }}</span>
+          <span>${{ '%.2f'|format(course.discounted_price if course.discount_flag else (course.price or 0)) }}</span>
+        </div>
+      {% endfor %}
+      <div class="d-flex justify-content-between pt-3 mt-2 border-top">
+        <span class="text-muted">Subtotal</span><span>${{ '%.2f'|format(subtotal) }}</span>
+      </div>
+      {% if coupon %}
+        <div class="d-flex justify-content-between text-success"><span>Coupon ({{ coupon.code }})</span><span>-${{ '%.2f'|format(discount) }}</span></div>
+      {% endif %}
+      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total due</span><span>${{ '%.2f'|format(total) }}</span></div>
+    </div>
+
+    <div class="card card-academy p-4" data-aos="fade-up" data-aos-delay="100">
+      <h5 class="fw-bold mb-3">Choose a payment method</h5>
+      <div class="d-flex flex-column gap-2">
+        <form method="post" action="{{ url_for('checkout.stripe_start') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-academy-primary w-100 d-flex align-items-center justify-content-center gap-2" {{ 'disabled' if not stripe_enabled }}>
+            <i class="bi bi-credit-card"></i> Pay with Stripe
+          </button>
+          {% if not stripe_enabled %}<p class="text-muted small mt-1 mb-0">Stripe isn't configured on this server yet.</p>{% endif %}
+        </form>
+        <form method="post" action="{{ url_for('checkout.razorpay_start') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-academy-outline w-100 d-flex align-items-center justify-content-center gap-2" {{ 'disabled' if not razorpay_enabled }}>
+            <i class="bi bi-wallet2"></i> Pay with Razorpay
+          </button>
+          {% if not razorpay_enabled %}<p class="text-muted small mt-1 mb-0">Razorpay isn't configured on this server yet.</p>{% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,99 @@
+/* ============================================================
+   Day/Night mode — always loaded, layers on top of either theme.
+   Toggled from the navbar via app/static/js/main.js, persisted to
+   localStorage, applied as data-bs-theme="dark"/"light" on <html>
+   (Bootstrap's own attribute, so standard Bootstrap components —
+   dropdowns, form controls, alerts — get dark styling for free from
+   bootstrap.min.css without any override here).
+
+   The variable block below deliberately uses :root[data-bs-theme="dark"]
+   rather than the bare attribute: theme2.css sets its own palette on
+   :root[data-theme="theme2"], which has the same specificity as :root
+   plus one attribute — a bare [data-bs-theme="dark"] selector has lower
+   specificity than that and would lose when both are active regardless
+   of load order. Matching the :root prefix ties specificity, so this
+   file (loaded after theme2.css) wins on source order instead.
+   ============================================================ */
+
+:root[data-bs-theme="dark"] {
+  --ink: #e7e9ee;
+  --gray-600: #9aa3af;
+  --gray-100: #242938;
+  --surface-bg: #0f1117;
+  --surface-card: #171a23;
+  --primary-bg-soft: #251f3d;
+}
+
+[data-bs-theme="dark"] .navbar-academy {
+  border-bottom: 1px solid var(--gray-100);
+  box-shadow: none;
+}
+
+[data-bs-theme="dark"] .card-academy,
+[data-bs-theme="dark"] .auth-card,
+[data-bs-theme="dark"] .filter-panel {
+  border: 1px solid var(--gray-100);
+  box-shadow: none;
+}
+
+[data-bs-theme="dark"] .hero-academy {
+  background: radial-gradient(circle at 15% 20%, #201a38 0%, var(--surface-bg) 55%),
+    linear-gradient(180deg, #171429 0%, var(--surface-bg) 100%);
+}
+
+/* --primary/--primary-dark read fine on white/soft-tint chips but too low-contrast on
+   the darker --primary-bg-soft above — every consumer of that pairing (soft badges,
+   chips, icon circles, the sidebar nav's active/hover state) swaps to the lighter
+   brand tint instead. */
+[data-bs-theme="dark"] .badge-level,
+[data-bs-theme="dark"] .filter-chip,
+[data-bs-theme="dark"] .filter-chip a,
+[data-bs-theme="dark"] .announce-pill,
+[data-bs-theme="dark"] .icon-circle,
+[data-bs-theme="dark"] .session-device-icon,
+[data-bs-theme="dark"] .tile-icon,
+[data-bs-theme="dark"] .card-academy .nav-link:hover,
+[data-bs-theme="dark"] .card-academy .nav-link.active {
+  color: var(--primary-light);
+}
+
+[data-bs-theme="dark"] .pagination .page-link {
+  color: var(--ink);
+}
+
+[data-bs-theme="dark"] .navbar-toggler-icon {
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme="dark"] .navbar-toggler {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Day/night toggle icon swap — light-mode default lives in style.css */
+[data-bs-theme="dark"] .mode-icon-light {
+  display: none;
+}
+
+[data-bs-theme="dark"] .mode-icon-dark {
+  display: inline-block;
+}
+
+/* ---------- Theme Two's own bespoke (non-variable-driven) surfaces ---------- */
+[data-bs-theme="dark"][data-theme="theme2"] .browser-mockup,
+[data-bs-theme="dark"][data-theme="theme2"] .floating-chip,
+[data-bs-theme="dark"][data-theme="theme2"] .bento-tile {
+  background: var(--surface-card);
+}
+
+[data-bs-theme="dark"][data-theme="theme2"] .browser-mockup .mockup-bar {
+  border-bottom: 1px solid var(--gray-100);
+}
+
+[data-bs-theme="dark"][data-theme="theme2"] .browser-mockup .mockup-dot {
+  background: #3a3f4d;
+}
+
+[data-bs-theme="dark"][data-theme="theme2"] .hero-shuffle {
+  background: radial-gradient(700px 300px at 85% -10%, rgba(16, 185, 129, 0.18), transparent 60%),
+    radial-gradient(700px 300px at 10% -10%, rgba(67, 56, 202, 0.25), transparent 60%);
+}

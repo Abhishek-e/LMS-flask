@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Log in — Academy LMS{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card card-academy auth-card">
+    <div class="card-body p-4 p-md-5">
+      <div class="text-center mb-4">
+        <i class="bi bi-mortarboard-fill" style="font-size:2rem;color:var(--primary)"></i>
+        <h3 class="fw-bold mt-2 mb-0">Welcome back</h3>
+        <p class="text-muted">Log in to continue learning</p>
+      </div>
+
+      <form method="POST" novalidate>
+        {{ form.hidden_tag() }}
+
+        <div class="mb-3">
+          {{ form.email.label(class="form-label small fw-semibold") }}
+          {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="you@example.com", autofocus=true) }}
+          {% for error in form.email.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="mb-2">
+          {{ form.password.label(class="form-label small fw-semibold") }}
+          {{ form.password(class="form-control" + (" is-invalid" if form.password.errors else "")) }}
+          {% for error in form.password.errors %}<div class="invalid-feedback">{{ error }}</div>{% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4 mt-2">
+          <div class="form-check">
+            {{ form.remember_me(class="form-check-input") }}
+            {{ form.remember_me.label(class="form-check-label small") }}
+          </div>
+          <a href="{{ url_for('auth.forgot_password') }}" class="small" style="color:var(--primary)">Forgot password?</a>
+        </div>
+
+        {{ form.submit(class="btn btn-academy-primary w-100 py-2") }}
+      </form>
+
+      <p class="text-center text-muted mt-4 mb-0 small">
+        New here? <a href="{{ url_for('auth.signup') }}" class="fw-semibold" style="color:var(--primary)">Create an account</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

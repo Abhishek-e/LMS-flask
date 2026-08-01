@@ -1,0 +1,80 @@
+{% extends "admin/layout.html" %}
+{% set active = "settings_system" %}
+{% block title %}System Settings — Admin{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-4">System Settings</h4>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card card-academy p-4 mb-4">
+    <h6 class="fw-bold mb-3">Branding</h6>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">System name</label>
+        <input type="text" name="site_name" class="form-control" value="{{ site_name }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Tagline</label>
+        <input type="text" name="site_tagline" class="form-control" value="{{ site_tagline }}" placeholder="Learn without limits">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Footer "about" blurb</label>
+      <textarea name="footer_about" class="form-control" rows="2">{{ footer_about }}</textarea>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Contact email</label>
+        <input type="email" name="contact_email" class="form-control" value="{{ contact_email }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Contact phone</label>
+        <input type="text" name="contact_phone" class="form-control" value="{{ contact_phone }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="card card-academy p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Homepage slider</h6>
+      <button type="button" class="btn btn-academy-outline btn-sm" id="addSlideBtn"><i class="bi bi-plus-lg me-1"></i>Add slide</button>
+    </div>
+    <p class="text-muted small">Up to a few rotating banners shown on the homepage. Leave empty to keep the default hero only.</p>
+    <div id="slideRows">
+      {% for slide in slides %}
+        <div class="row g-2 mb-2 slide-row">
+          <div class="col-md-4"><input type="url" name="slide_image" class="form-control" placeholder="Image URL" value="{{ slide.image }}"></div>
+          <div class="col-md-3"><input type="text" name="slide_title" class="form-control" placeholder="Title" value="{{ slide.title }}"></div>
+          <div class="col-md-4"><input type="text" name="slide_subtitle" class="form-control" placeholder="Subtitle" value="{{ slide.subtitle }}"></div>
+          <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-slide"><i class="bi bi-trash"></i></button></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-academy-primary">Save settings</button>
+</form>
+
+<template id="slideRowTemplate">
+  <div class="row g-2 mb-2 slide-row">
+    <div class="col-md-4"><input type="url" name="slide_image" class="form-control" placeholder="Image URL"></div>
+    <div class="col-md-3"><input type="text" name="slide_title" class="form-control" placeholder="Title"></div>
+    <div class="col-md-4"><input type="text" name="slide_subtitle" class="form-control" placeholder="Subtitle"></div>
+    <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-slide"><i class="bi bi-trash"></i></button></div>
+  </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("addSlideBtn").addEventListener("click", () => {
+  const tpl = document.getElementById("slideRowTemplate");
+  document.getElementById("slideRows").appendChild(tpl.content.cloneNode(true));
+});
+document.getElementById("slideRows").addEventListener("click", (e) => {
+  const btn = e.target.closest(".remove-slide");
+  if (btn) btn.closest(".slide-row").remove();
+});
+</script>
+{% endblock %}

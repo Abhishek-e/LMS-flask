@@ -1,0 +1,72 @@
+{% extends "admin/layout.html" %}
+{% set active = "users_" + tab %}
+{% block title %}Users — Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Users</h4>
+  <div class="d-flex gap-2">
+    <button class="btn btn-academy-outline" type="button" data-bs-toggle="collapse" data-bs-target="#bulkUpload"><i class="bi bi-file-earmark-spreadsheet me-1"></i>Bulk Upload</button>
+    <a href="{{ url_for('admin.user_new', user_type=tab) }}" class="btn btn-academy-primary"><i class="bi bi-plus-lg me-1"></i>Add {{ tab|capitalize }}</a>
+  </div>
+</div>
+
+<ul class="nav nav-pills mb-4">
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'admin' }}" href="{{ url_for('admin.users', tab='admin') }}">Admins <span class="badge bg-light text-dark ms-1">{{ counts.admin }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'instructor' }}" href="{{ url_for('admin.users', tab='instructor') }}">Instructors <span class="badge bg-light text-dark ms-1">{{ counts.instructor }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'student' }}" href="{{ url_for('admin.users', tab='student') }}">Students <span class="badge bg-light text-dark ms-1">{{ counts.student }}</span></a></li>
+</ul>
+
+<div class="collapse mb-4" id="bulkUpload">
+  <div class="card card-academy p-4">
+    <h6 class="fw-bold mb-2">Bulk create {{ tab }}s from Excel</h6>
+    <p class="text-muted small">Upload an .xlsx file with a header row: <code>first_name, last_name, email</code> (optional <code>password</code> column — a random one is generated if left blank or omitted).</p>
+    <form method="post" action="{{ url_for('admin.user_bulk_upload') }}" enctype="multipart/form-data" class="d-flex gap-2 align-items-end flex-wrap">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="user_type" value="{{ tab }}">
+      <input type="file" name="file" accept=".xlsx" class="form-control" style="max-width:320px;" required>
+      <button type="submit" class="btn btn-academy-primary">Upload</button>
+    </form>
+  </div>
+</div>
+
+<form method="get" class="card card-academy p-3 mb-4">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label class="form-label small">Search</label>
+      <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Name or email">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-academy-outline w-100"><i class="bi bi-search"></i> Search</button>
+    </div>
+  </div>
+</form>
+
+{% if users %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Name</th><th>Email</th><th>Status</th><th>Joined</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+          <tr>
+            <td class="ps-4">{{ u.full_name or "—" }}</td>
+            <td>{{ u.email }}</td>
+            <td>{% if u.status %}<span class="text-success">Active</span>{% else %}<span class="text-muted">Inactive</span>{% endif %}</td>
+            <td>{{ u.date_added.strftime('%b %d, %Y') if u.date_added else '—' }}</td>
+            <td class="pe-4 text-nowrap">
+              <a href="{{ url_for('admin.user_edit', user_id=u.id) }}" class="btn btn-academy-outline btn-sm">Edit</a>
+              <form method="post" action="{{ url_for('admin.user_delete', user_id=u.id) }}" class="d-inline" onsubmit="return confirm('Delete this user?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="tab" value="{{ tab }}">
+                <button type="submit" class="btn btn-link btn-sm text-danger" {{ 'disabled' if u.id == current_user.id }}>Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No {{ tab }}s match that search.</p>
+{% endif %}
+{% endblock %}

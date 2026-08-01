@@ -1,0 +1,79 @@
+{% extends "admin/layout.html" %}
+{% set active = "categories" %}
+{% block title %}Categories — Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Course Categories</h4>
+    <p class="text-muted small mb-0">Also used as subject categories for tutor bookings.</p>
+  </div>
+  <button class="btn btn-academy-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addCategory"><i class="bi bi-plus-lg me-1"></i>Add Category</button>
+</div>
+
+<div class="collapse mb-4" id="addCategory">
+  <div class="card card-academy p-4">
+    <h6 class="fw-bold mb-3">Add a category</h6>
+    <form method="post" action="{{ url_for('admin.category_add') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Name</label>
+          <input type="text" name="name" class="form-control" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Parent (leave blank for top-level)</label>
+          <select name="parent_id" class="form-select">
+            <option value="">None — top level</option>
+            {% for c in top_level %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Bootstrap icon class</label>
+          <input type="text" name="icon" class="form-control" placeholder="bi-code-slash">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Thumbnail URL</label>
+          <input type="url" name="thumbnail" class="form-control" placeholder="https://">
+        </div>
+      </div>
+      <button type="submit" class="btn btn-academy-primary">Add Category</button>
+    </form>
+  </div>
+</div>
+
+{% if top_level %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Category</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for cat in top_level %}
+          <tr>
+            <td class="ps-4"><i class="bi {{ cat.font_awesome_class or 'bi-tag' }} me-2"></i>{{ cat.name }}</td>
+            <td class="pe-4">
+              <form method="post" action="{{ url_for('admin.category_delete', category_id=cat.id) }}" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% for s in all_categories | selectattr('parent', 'equalto', cat.id) %}
+            <tr>
+              <td class="ps-5 text-muted">↳ {{ s.name }}</td>
+              <td class="pe-4">
+                <form method="post" action="{{ url_for('admin.category_delete', category_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this category?');">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm text-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No categories yet.</p>
+{% endif %}
+{% endblock %}

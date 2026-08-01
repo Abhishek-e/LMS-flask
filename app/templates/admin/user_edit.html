@@ -1,0 +1,56 @@
+{% extends "admin/layout.html" %}
+{% set tab = "admin" if user.is_admin else ("instructor" if user.is_instructor else "student") %}
+{% set active = "users_" + tab %}
+{% block title %}Edit User — Admin{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin.users', tab=tab) }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Users</a>
+<h4 class="fw-bold mt-2 mb-4">Edit {{ user.full_name or user.email }}</h4>
+
+<div class="card card-academy p-4" style="max-width: 560px;">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">First name</label>
+        <input type="text" name="first_name" class="form-control" value="{{ user.first_name or '' }}">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Last name</label>
+        <input type="text" name="last_name" class="form-control" value="{{ user.last_name or '' }}">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" value="{{ user.email }}" disabled>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Phone</label>
+      <input type="text" name="phone" class="form-control" value="{{ user.phone or '' }}">
+    </div>
+
+    <div class="form-check form-switch mb-2">
+      <input type="checkbox" name="is_admin" class="form-check-input" id="isAdmin" {{ 'checked' if user.is_admin }} {{ 'disabled' if user.id == current_user.id }}>
+      <label class="form-check-label" for="isAdmin">Admin access</label>
+    </div>
+    <div class="form-check form-switch mb-2">
+      <input type="checkbox" name="is_instructor" class="form-check-input" id="isInstructor" {{ 'checked' if user.is_instructor }}>
+      <label class="form-check-label" for="isInstructor">Instructor access</label>
+    </div>
+    <div class="form-check form-switch mb-3">
+      <input type="checkbox" name="status" class="form-check-input" id="isActive" {{ 'checked' if user.status }} {{ 'disabled' if user.id == current_user.id }}>
+      <label class="form-check-label" for="isActive">Account active</label>
+    </div>
+    {% if user.id == current_user.id %}
+      <input type="hidden" name="is_admin" value="on">
+      <input type="hidden" name="status" value="on">
+      <p class="text-muted small">You can't change your own admin access or active status.</p>
+    {% endif %}
+
+    <div class="mb-3">
+      <label class="form-label">Reset password</label>
+      <input type="text" name="new_password" class="form-control" placeholder="Leave blank to keep current password">
+    </div>
+    <button type="submit" class="btn btn-academy-primary w-100">Save changes</button>
+  </form>
+</div>
+{% endblock %}

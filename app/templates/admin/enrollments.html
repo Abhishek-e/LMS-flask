@@ -1,0 +1,79 @@
+{% extends "admin/layout.html" %}
+{% set active = "enrollments" %}
+{% block title %}Enrollments — Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">Enrollments</h4>
+  <button class="btn btn-academy-primary" type="button" data-bs-toggle="collapse" data-bs-target="#addEnrollment"><i class="bi bi-plus-lg me-1"></i>Enroll a Student</button>
+</div>
+
+<div class="collapse mb-4" id="addEnrollment">
+  <div class="card card-academy p-4">
+    <h6 class="fw-bold mb-3">Manually enroll a student</h6>
+    <form method="post" action="{{ url_for('admin.enrollment_add') }}" class="row g-3 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-5">
+        <label class="form-label">Student</label>
+        <select name="user_id" class="form-select" required>
+          <option value="">Select a student</option>
+          {% for s in students %}<option value="{{ s.id }}">{{ s.full_name }} ({{ s.email }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label">Course</label>
+        <select name="course_id" class="form-select" required>
+          <option value="">Select a course</option>
+          {% for c in courses %}<option value="{{ c.id }}">{{ c.title }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-academy-primary w-100">Enroll</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<form method="get" class="card card-academy p-3 mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-10">
+      <label class="form-label small">Search</label>
+      <input type="text" name="q" class="form-control" value="{{ q }}" placeholder="Student email or course title">
+    </div>
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-academy-outline w-100"><i class="bi bi-search"></i> Search</button>
+    </div>
+  </div>
+</form>
+
+{% if enrollments %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Student</th><th>Course</th><th>Enrolled</th><th>Expiry</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for e in enrollments %}
+          <tr>
+            <td class="ps-4">{{ e.user.full_name if e.user else "—" }} <span class="text-muted small d-block">{{ e.user.email if e.user else '' }}</span></td>
+            <td>{{ e.course.title if e.course else "—" }}</td>
+            <td>{{ e.date_added.strftime('%b %d, %Y') if e.date_added else '—' }}</td>
+            <td>
+              <form method="post" action="{{ url_for('admin.enrollment_update', enrol_id=e.id) }}" class="d-flex gap-2">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="date" name="expiry_date" class="form-control form-control-sm" value="{{ e.expiry_date.strftime('%Y-%m-%d') if e.expiry_date else '' }}" style="max-width:160px;">
+                <button type="submit" class="btn btn-academy-outline btn-sm text-nowrap">Save</button>
+              </form>
+            </td>
+            <td class="pe-4">
+              <form method="post" action="{{ url_for('admin.enrollment_delete', enrol_id=e.id) }}" onsubmit="return confirm('Revoke this enrollment?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-link btn-sm text-danger">Revoke</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No enrollments match that search.</p>
+{% endif %}
+{% endblock %}

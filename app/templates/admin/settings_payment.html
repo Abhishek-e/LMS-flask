@@ -1,0 +1,45 @@
+{% extends "admin/layout.html" %}
+{% set active = "settings_payment" %}
+{% block title %}Payment Gateway Settings — Admin{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-4">Payment Gateway Settings</h4>
+
+<div class="alert alert-info">
+  This platform integrates <strong>Stripe</strong> and <strong>Razorpay</strong>. Google Pay and PhonePe aren't separate
+  gateways to configure here — they're payment methods your customers can already choose <em>within</em> Stripe (Google Pay)
+  and Razorpay (Google Pay, PhonePe, other UPI apps) checkout automatically, based on what their account supports.
+</div>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for g in gateways %}
+    <div class="card card-academy p-4 mb-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h6 class="fw-bold mb-1">{{ g.title }}</h6>
+          <p class="text-muted small mb-2">{{ g.description }}</p>
+          <p class="small mb-0">
+            API keys:
+            {% if key_status.get(g.identifier) %}
+              <span class="text-success"><i class="bi bi-check-circle-fill me-1"></i>Configured in .env</span>
+            {% else %}
+              <span class="text-danger"><i class="bi bi-x-circle-fill me-1"></i>Not configured in .env</span>
+            {% endif %}
+          </p>
+        </div>
+        <div class="text-end">
+          <div class="form-check form-switch mb-2">
+            <input type="checkbox" name="status_{{ g.id }}" class="form-check-input" id="status{{ g.id }}" {{ 'checked' if g.status }}>
+            <label class="form-check-label" for="status{{ g.id }}">Enabled</label>
+          </div>
+          <div class="form-check form-switch">
+            <input type="checkbox" name="test_mode_{{ g.id }}" class="form-check-input" id="test{{ g.id }}" {{ 'checked' if g.enabled_test_mode }}>
+            <label class="form-check-label" for="test{{ g.id }}">Test mode</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+  <button type="submit" class="btn btn-academy-primary">Save settings</button>
+</form>
+{% endblock %}

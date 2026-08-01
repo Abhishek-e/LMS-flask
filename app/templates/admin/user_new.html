@@ -1,0 +1,40 @@
+{% extends "admin/layout.html" %}
+{% set active = "users_" + user_type %}
+{% block title %}Add User — Admin{% endblock %}
+{% block admin_content %}
+<a href="{{ url_for('admin.users', tab=user_type) }}" class="text-muted small"><i class="bi bi-arrow-left me-1"></i>Users</a>
+<h4 class="fw-bold mt-2 mb-4">Add a user</h4>
+
+<div class="card card-academy p-4" style="max-width: 560px;">
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="mb-3">
+      <label class="form-label">Account type</label>
+      <select name="user_type" class="form-select">
+        <option value="student" {{ 'selected' if user_type == 'student' }}>Student</option>
+        <option value="instructor" {{ 'selected' if user_type == 'instructor' }}>Instructor</option>
+        <option value="admin" {{ 'selected' if user_type == 'admin' }}>Admin</option>
+      </select>
+    </div>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">First name</label>
+        <input type="text" name="first_name" class="form-control" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Last name</label>
+        <input type="text" name="last_name" class="form-control">
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Email</label>
+      <input type="email" name="email" class="form-control" required>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Password</label>
+      <input type="text" name="password" class="form-control" placeholder="Leave blank to auto-generate">
+    </div>
+    <button type="submit" class="btn btn-academy-primary w-100">Create user</button>
+  </form>
+</div>
+{% endblock %}

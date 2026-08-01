@@ -1,0 +1,42 @@
+{% extends "instructor/layout.html" %}
+{% set active = "courses" %}
+{% block title %}My Courses — Instructor{% endblock %}
+{% block instructor_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">My Courses</h4>
+  <a href="{{ url_for('instructor.course_new') }}" class="btn btn-academy-primary"><i class="bi bi-plus-lg me-1"></i>Add course</a>
+</div>
+
+{% if courses %}
+  <div class="row g-4">
+    {% for course in courses %}
+      <div class="col-md-6">
+        <div class="card card-academy h-100">
+          <div class="course-card-thumb">
+            {% if course.thumbnail %}<img src="{{ course.thumbnail }}" alt="">{% else %}<i class="bi bi-mortarboard"></i>{% endif %}
+          </div>
+          <div class="card-body">
+            <div class="d-flex align-items-center gap-2 mb-2">
+              <span class="badge-level text-capitalize">{{ course.status }}</span>
+            </div>
+            <h6 class="fw-bold mb-1">{{ course.title }}</h6>
+            <p class="text-muted small mb-3"><i class="bi bi-people me-1"></i>{{ enrollment_counts.get(course.id, 0) }} students</p>
+            <div class="d-flex gap-2">
+              <a href="{{ url_for('instructor.course_edit', course_id=course.id) }}" class="btn btn-academy-outline btn-sm flex-grow-1">Edit</a>
+              {% if course.status == 'active' %}
+                <a href="{{ url_for('courses.detail', course_id=course.id, slug=course.slug) }}" class="btn btn-academy-outline btn-sm flex-grow-1">View</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="text-center py-5">
+    <i class="bi bi-collection-play" style="font-size:2.5rem;color:var(--primary-light);"></i>
+    <p class="text-muted mt-3">You haven't created any courses yet.</p>
+    <a href="{{ url_for('instructor.course_new') }}" class="btn btn-academy-primary">Add your first course</a>
+  </div>
+{% endif %}
+{% endblock %}

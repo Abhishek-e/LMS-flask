@@ -1,0 +1,80 @@
+{% extends "instructor/layout.html" %}
+{% set active = "payouts" %}
+{% block title %}Payout Report — Instructor{% endblock %}
+{% block instructor_content %}
+<h4 class="fw-bold mb-4">Payout Report</h4>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-4">${{ '%.2f'|format(total_course_revenue) }}</div>
+      <div class="text-muted small">Course sales revenue</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-4">${{ '%.2f'|format(total_ebook_revenue) }}</div>
+      <div class="text-muted small">eBook sales revenue</div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-academy p-4 text-center">
+      <div class="fw-bold fs-4">${{ '%.2f'|format(available_balance) }}</div>
+      <div class="text-muted small">Available balance</div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Request a payout</h6>
+  <form method="post" class="d-flex gap-2 flex-wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="number" name="amount" class="form-control" style="max-width:160px;" min="0.01" step="0.01" max="{{ available_balance }}" placeholder="Amount" required>
+    <select name="payment_type" class="form-select" style="max-width:200px;">
+      <option value="bank_transfer">Bank transfer</option>
+      <option value="paypal">PayPal</option>
+    </select>
+    <button type="submit" class="btn btn-academy-primary">Request payout</button>
+  </form>
+</div>
+
+<div class="card card-academy p-4 mb-4">
+  <h6 class="fw-bold mb-3">Payout history</h6>
+  {% if payout_history %}
+    <table class="table mb-0">
+      <thead><tr><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for p in payout_history %}
+          <tr>
+            <td>${{ '%.2f'|format(p.amount) }}</td>
+            <td class="text-capitalize">{{ p.payment_type.replace('_', ' ') }}</td>
+            <td>{{ ["Pending", "Approved", "Rejected"][p.status] }}</td>
+            <td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted mb-0">No payout requests yet.</p>
+  {% endif %}
+</div>
+
+<div class="card card-academy p-4">
+  <h6 class="fw-bold mb-3">Recent sales</h6>
+  {% if course_payments or ebook_payments %}
+    <table class="table mb-0">
+      <thead><tr><th>Product</th><th>Type</th><th>Your revenue</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for p in course_payments %}
+          <tr><td>{{ p.course.title if p.course else "—" }}</td><td>Course</td><td>${{ '%.2f'|format(p.instructor_revenue) }}</td><td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '' }}</td></tr>
+        {% endfor %}
+        {% for p in ebook_payments %}
+          <tr><td>{{ p.ebook.title if p.ebook else "—" }}</td><td>eBook</td><td>${{ '%.2f'|format(p.instructor_revenue) }}</td><td>{{ p.date_added.strftime('%b %d, %Y') if p.date_added else '' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="text-muted mb-0">No sales yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

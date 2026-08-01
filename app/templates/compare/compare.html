@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Compare Courses — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <h1 class="section-title mb-1" data-aos="fade-up">Compare Courses</h1>
+    <p class="section-subtitle mb-4" data-aos="fade-up">Compare up to {{ compare_max }} courses side-by-side</p>
+
+    {% if rows %}
+      <div class="table-responsive" data-aos="fade-up">
+        <table class="table align-middle" style="min-width: 640px;">
+          <thead>
+            <tr>
+              <th style="width:160px;"></th>
+              {% for row in rows %}
+                <th style="min-width:220px;">
+                  <div class="course-card-thumb mb-2" style="border-radius:12px;">
+                    {% if row.course.thumbnail %}<img src="{{ row.course.thumbnail }}" alt="">{% else %}<i class="bi bi-mortarboard"></i>{% endif %}
+                  </div>
+                  <a href="{{ url_for('courses.detail', course_id=row.course.id, slug=row.course.slug) }}" class="text-reset text-decoration-none fw-bold">{{ row.course.title }}</a>
+                  <form method="post" action="{{ url_for('courses.compare_remove', course_id=row.course.id) }}" class="mt-2">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-link btn-sm text-danger p-0">Remove</button>
+                  </form>
+                </th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fw-semibold text-muted">Price</td>
+              {% for row in rows %}
+                <td>
+                  {% if row.course.is_free_course %}Free
+                  {% elif row.course.discount_flag %}${{ '%.2f'|format(row.course.discounted_price) }} <span class="price-original">${{ '%.2f'|format(row.course.price) }}</span>
+                  {% else %}${{ '%.2f'|format(row.course.price or 0) }}{% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Rating</td>
+              {% for row in rows %}
+                <td>{{ row.avg_rating }} / 5 ({{ row.rating_count }})</td>
+              {% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Level</td>
+              {% for row in rows %}<td class="text-capitalize">{{ row.course.level or "—" }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Language</td>
+              {% for row in rows %}<td>{{ row.course.language or "—" }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Lessons</td>
+              {% for row in rows %}<td>{{ row.lesson_count }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Instructor</td>
+              {% for row in rows %}<td>{{ row.course.instructor.full_name if row.course.instructor else "Academy LMS" }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td class="fw-semibold text-muted">Access</td>
+              {% for row in rows %}<td>{{ "Lifetime" if not row.course.expiry_period else row.course.expiry_period ~ " days" }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <td></td>
+              {% for row in rows %}
+                <td><a href="{{ url_for('courses.detail', course_id=row.course.id, slug=row.course.slug) }}" class="btn btn-academy-primary btn-sm">View course</a></td>
+              {% endfor %}
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5" data-aos="fade-up">
+        <i class="bi bi-bar-chart-steps" style="font-size:2.5rem;color:var(--primary-light);"></i>
+        <p class="text-muted mt-3">No courses selected for comparison yet.</p>
+        <a href="{{ url_for('courses.catalog') }}" class="btn btn-academy-primary">Browse courses</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
