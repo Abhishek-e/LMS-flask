@@ -8,3 +8,4 @@ instance/
 *.log
 app/static/uploads/
 *.zip
+.claude/worktrees/

@@ -1,0 +1,53 @@
+# Render Blueprint — lets Render auto-detect this service when you connect the GitHub
+# repo ("New +" -> "Blueprint"). Not required: you can also just create a Web Service
+# manually in Render's dashboard and set these same values by hand.
+services:
+  - type: web
+    name: academy-lms
+    env: python
+    plan: free
+    branch: main
+    buildCommand: "pip install -r requirements-render.txt && flask db upgrade"
+    startCommand: "gunicorn wsgi:app --workers 3 --timeout 120"
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: FLASK_APP
+        value: wsgi.py
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      # Everything below has no safe default - set these in the Render dashboard
+      # (Environment tab) after the first deploy, then trigger a manual redeploy.
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: MAIL_SERVER
+        sync: false
+      - key: MAIL_PORT
+        sync: false
+      - key: MAIL_USE_TLS
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_DEFAULT_SENDER
+        sync: false
+      - key: STRIPE_PUBLIC_KEY
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RAZORPAY_KEY_ID
+        sync: false
+      - key: RAZORPAY_KEY_SECRET
+        sync: false

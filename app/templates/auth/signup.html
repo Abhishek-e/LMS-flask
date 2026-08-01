@@ -48,6 +48,16 @@
         {{ form.submit(class="btn btn-academy-primary w-100 py-2") }}
       </form>
 
+      <div class="d-flex align-items-center gap-2 my-4">
+        <hr class="flex-grow-1 my-0">
+        <span class="text-muted small">or</span>
+        <hr class="flex-grow-1 my-0">
+      </div>
+
+      <a href="{{ url_for('auth.google_login') }}" class="btn btn-academy-outline w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+        <i class="bi bi-google"></i> Continue with Google
+      </a>
+
       <p class="text-center text-muted mt-4 mb-0 small">
         Already have an account? <a href="{{ url_for('auth.login') }}" class="fw-semibold" style="color:var(--primary)">Log in</a>
       </p>

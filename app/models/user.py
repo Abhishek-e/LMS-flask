@@ -16,7 +16,8 @@ class User(UserMixin, db.Model):
     email = db.Column(db.String(255), nullable=False, unique=True, index=True)
     phone = db.Column(db.String(255))
     address = db.Column(db.String(255))
-    password = db.Column(db.String(255), nullable=False)
+    password = db.Column(db.String(255), nullable=True)  # null for Google-only accounts
+    google_id = db.Column(db.String(255), unique=True, index=True, nullable=True)
     skills = db.Column(db.Text, default="")
     social_links = db.Column(db.Text)  # JSON-encoded {platform: url}
     biography = db.Column(db.Text)
@@ -44,6 +45,8 @@ class User(UserMixin, db.Model):
         self.password = generate_password_hash(raw_password)
 
     def check_password(self, raw_password):
+        if not self.password:
+            return False
         return check_password_hash(self.password, raw_password)
 
     @property

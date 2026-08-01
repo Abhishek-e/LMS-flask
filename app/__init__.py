@@ -2,14 +2,21 @@ import json
 from datetime import datetime, timezone
 
 from flask import Flask
+from werkzeug.middleware.proxy_fix import ProxyFix
 
-from app.extensions import csrf, db, jwt, login_manager, mail, migrate
+from app.extensions import csrf, db, jwt, login_manager, mail, migrate, oauth
 from app.utils import merge_query, time_since, vimeo_embed_url, youtube_embed_url
 
 
 def create_app(config_object="config.Config"):
     app = Flask(__name__)
     app.config.from_object(config_object)
+
+    # Render (and most PaaS hosts) terminate TLS at an edge proxy and forward plain HTTP,
+    # so without this Flask sees every request as http:// and generates http:// redirect
+    # URIs for Google OAuth, which Google rejects as a mismatch against the https:// URI
+    # registered in the Cloud Console. Harmless no-op on cPanel/local where there's no proxy.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 
     app.jinja_env.globals["youtube_embed_url"] = youtube_embed_url
     app.jinja_env.globals["vimeo_embed_url"] = vimeo_embed_url
@@ -82,6 +89,16 @@ def create_app(config_object="config.Config"):
     csrf.init_app(app)
     mail.init_app(app)
     jwt.init_app(app)
+
+    oauth.init_app(app)
+    if app.config["GOOGLE_CLIENT_ID"] and app.config["GOOGLE_CLIENT_SECRET"]:
+        oauth.register(
+            name="google",
+            client_id=app.config["GOOGLE_CLIENT_ID"],
+            client_secret=app.config["GOOGLE_CLIENT_SECRET"],
+            server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+            client_kwargs={"scope": "openid email profile"},
+        )
 
     with app.app_context():
         from app import models  # noqa: F401  (registers models with SQLAlchemy metadata)
