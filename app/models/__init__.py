@@ -1,4 +1,4 @@
-from app.models.blog import Blog, BlogCategory, BlogComment
+from app.models.blog import Blog, BlogComment
 from app.models.booking import TutorBooking
 from app.models.category import Category
 from app.models.commerce import Coupon, Currency, Payment, PaymentGateway, Payout
@@ -19,7 +19,6 @@ from app.models.user_session import UserSession
 
 __all__ = [
     "Blog",
-    "BlogCategory",
     "BlogComment",
     "TutorBooking",
     "Category",

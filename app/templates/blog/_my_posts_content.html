@@ -11,7 +11,7 @@
         {% for post in posts %}
           <tr>
             <td class="ps-4 fw-semibold">{{ post.title }}</td>
-            <td>{{ post.category.title }}</td>
+            <td>{{ post.category.name }}</td>
             <td>
               {% if post.status == "active" %}
                 <span class="badge-soft-success">Live</span>

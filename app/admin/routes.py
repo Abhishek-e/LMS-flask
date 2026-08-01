@@ -11,6 +11,7 @@ from flask_login import current_user, login_required
 from sqlalchemy import extract, func, or_
 
 from app.extensions import db
+from app.models.blog import Blog
 from app.models.booking import BOOKING_CANCELLED, BOOKING_COMPLETED, BOOKING_CONFIRMED, TutorBooking
 from app.models.category import Category
 from app.models.commerce import Coupon, Currency, Payment, PaymentGateway, Payout
@@ -244,9 +245,10 @@ def category_delete(category_id):
         Course.query.filter(or_(Course.category_id == category.id, Course.sub_category_id == category.id)).first()
         or Category.query.filter_by(parent=category.id).first()
         or Ebook.query.filter_by(category_id=category.id).first()
+        or Blog.query.filter_by(blog_category_id=category.id).first()
     )
     if in_use:
-        flash("Can't delete a category that's in use — reassign its courses/subcategories/eBooks first.", "danger")
+        flash("Can't delete a category that's in use — reassign its courses/subcategories/eBooks/blog posts first.", "danger")
         return redirect(url_for("admin.categories"))
 
     db.session.delete(category)

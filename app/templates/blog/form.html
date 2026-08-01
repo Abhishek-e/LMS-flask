@@ -26,7 +26,7 @@
           <select name="blog_category_id" class="form-select" required>
             <option value="">Choose a category…</option>
             {% for cat in categories %}
-              <option value="{{ cat.blog_category_id }}" {{ 'selected' if post and post.blog_category_id == cat.blog_category_id }}>{{ cat.title }}</option>
+              <option value="{{ cat.id }}" {{ 'selected' if post and post.blog_category_id == cat.id }}>{{ cat.name }}</option>
             {% endfor %}
           </select>
           {% if not categories %}<p class="text-muted small mt-1">No categories yet — an admin needs to add one first.</p>{% endif %}

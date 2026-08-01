@@ -5,7 +5,8 @@ from flask import Blueprint, abort, flash, redirect, render_template, request, u
 from flask_login import current_user, login_required
 
 from app.extensions import db
-from app.models.blog import BLOG_STATUS_ACTIVE, BLOG_STATUS_INACTIVE, BLOG_STATUS_PENDING, Blog, BlogCategory, BlogComment
+from app.models.blog import BLOG_STATUS_ACTIVE, BLOG_STATUS_INACTIVE, BLOG_STATUS_PENDING, Blog, BlogComment
+from app.models.category import Category
 from app.models.messaging import Notification
 from app.models.role_permission import ROLE_ADMIN
 from app.models.user import User
@@ -57,12 +58,12 @@ def list_posts():
     query = Blog.query.filter_by(status=BLOG_STATUS_ACTIVE)
     selected_category = None
     if category_slug:
-        selected_category = BlogCategory.query.filter_by(slug=category_slug).first()
+        selected_category = Category.query.filter_by(slug=category_slug).first()
         if selected_category:
-            query = query.filter(Blog.blog_category_id == selected_category.blog_category_id)
+            query = query.filter(Blog.blog_category_id == selected_category.id)
 
     pagination = query.order_by(Blog.added_date.desc()).paginate(page=page, per_page=9, error_out=False)
-    categories = BlogCategory.query.order_by(BlogCategory.title).all()
+    categories = Category.query.filter_by(parent=None).order_by(Category.name).all()
 
     return render_template(
         "blog/list.html",
@@ -109,7 +110,7 @@ def add_comment(slug):
 @blog_bp.route("/blog/new", methods=["GET", "POST"])
 @login_required
 def new():
-    categories = BlogCategory.query.order_by(BlogCategory.title).all()
+    categories = Category.query.filter_by(parent=None).order_by(Category.name).all()
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
@@ -155,7 +156,7 @@ def edit(blog_id):
     if post.user_id != current_user.id and not current_user.is_admin:
         abort(403)
 
-    categories = BlogCategory.query.order_by(BlogCategory.title).all()
+    categories = Category.query.filter_by(parent=None).order_by(Category.name).all()
 
     if request.method == "POST":
         title = request.form.get("title", "").strip()
@@ -254,42 +255,3 @@ def admin_reject(blog_id):
     return redirect(url_for("blog.admin_manage"))
 
 
-@blog_bp.route("/admin/blog/categories")
-@_admin_required
-def admin_categories():
-    categories = BlogCategory.query.order_by(BlogCategory.title).all()
-    return render_template("admin/blog_categories.html", categories=categories)
-
-
-@blog_bp.route("/admin/blog/categories/add", methods=["POST"])
-@_admin_required
-def admin_category_add():
-    title = request.form.get("title", "").strip()
-    if not title:
-        flash("Give the category a name.", "danger")
-        return redirect(url_for("blog.admin_categories"))
-
-    db.session.add(
-        BlogCategory(
-            title=title,
-            subtitle=request.form.get("subtitle", "").strip() or None,
-            slug=_unique_slug(BlogCategory, BlogCategory.blog_category_id, title),
-        )
-    )
-    db.session.commit()
-    flash("Category added.", "success")
-    return redirect(url_for("blog.admin_categories"))
-
-
-@blog_bp.route("/admin/blog/categories/<int:category_id>/delete", methods=["POST"])
-@_admin_required
-def admin_category_delete(category_id):
-    category = BlogCategory.query.get_or_404(category_id)
-    if Blog.query.filter_by(blog_category_id=category.blog_category_id).first():
-        flash("Can't delete a category that's in use — move its posts first.", "danger")
-        return redirect(url_for("blog.admin_categories"))
-
-    db.session.delete(category)
-    db.session.commit()
-    flash("Category deleted.", "info")
-    return redirect(url_for("blog.admin_categories"))

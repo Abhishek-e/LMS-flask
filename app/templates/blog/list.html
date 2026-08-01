@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4" data-aos="fade-up">
       <div>
         <h1 class="section-title mb-1">Blog</h1>
-        <p class="section-subtitle mb-0">{{ pagination.total }} post{{ '' if pagination.total == 1 else 's' }}{{ ' in ' + selected_category.title if selected_category }}</p>
+        <p class="section-subtitle mb-0">{{ pagination.total }} post{{ '' if pagination.total == 1 else 's' }}{{ ' in ' + selected_category.name if selected_category }}</p>
       </div>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('blog.new') }}" class="btn btn-academy-primary"><i class="bi bi-pencil-square me-1"></i>Write a post</a>
@@ -17,7 +17,7 @@
       <div class="d-flex flex-wrap gap-2 mb-4" data-aos="fade-up">
         <a href="{{ url_for('blog.list_posts') }}" class="filter-chip {{ 'text-decoration-none' }}" style="{{ 'background:var(--primary);color:#fff;' if not selected_category }}">All</a>
         {% for cat in categories %}
-          <a href="{{ url_for('blog.list_posts', category=cat.slug) }}" class="filter-chip text-decoration-none" style="{{ 'background:var(--primary);color:#fff;' if selected_category and selected_category.blog_category_id == cat.blog_category_id }}">{{ cat.title }}</a>
+          <a href="{{ url_for('blog.list_posts', category=cat.slug) }}" class="filter-chip text-decoration-none" style="{{ 'background:var(--primary);color:#fff;' if selected_category and selected_category.id == cat.id }}">{{ cat.name }}</a>
         {% endfor %}
       </div>
     {% endif %}
@@ -32,7 +32,7 @@
                   {% if post.thumbnail %}<img src="{{ post.thumbnail }}" alt="">{% else %}<i class="bi bi-file-earmark-richtext"></i>{% endif %}
                 </div>
                 <div class="p-3">
-                  <span class="badge-level mb-2 d-inline-block">{{ post.category.title }}</span>
+                  <span class="badge-level mb-2 d-inline-block">{{ post.category.name }}</span>
                   <h5 class="fw-bold font-hand mb-1" style="font-size:1.4rem;">{{ post.title }}</h5>
                   <p class="text-muted small mb-2">{{ post.author.full_name if post.author else "Academy LMS" }} &middot; {{ time_since(post.added_date) }}</p>
                   <p class="text-muted small mb-0">{{ post.description[:120] }}{{ '…' if post.description|length > 120 }}</p>

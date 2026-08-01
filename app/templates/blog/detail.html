@@ -17,7 +17,7 @@
       <img src="{{ post.thumbnail }}" alt="" class="w-100 mb-4" style="border-radius:var(--radius-lg);max-height:360px;object-fit:cover;" data-aos="fade-up">
     {% endif %}
 
-    <span class="badge-level mb-2 d-inline-block" data-aos="fade-up">{{ post.category.title }}</span>
+    <span class="badge-level mb-2 d-inline-block" data-aos="fade-up">{{ post.category.name }}</span>
     <h1 class="font-hand mb-2" style="font-size:2.4rem;" data-aos="fade-up">{{ post.title }}</h1>
     <p class="text-muted mb-4" data-aos="fade-up">By {{ post.author.full_name if post.author else "Academy LMS" }} &middot; {{ time_since(post.added_date) }}</p>
 
