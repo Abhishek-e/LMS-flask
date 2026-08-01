@@ -1,0 +1,36 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">My Blog Posts</h4>
+  <a href="{{ url_for('blog.new') }}" class="btn btn-academy-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>Write a post</a>
+</div>
+
+{% if posts %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Title</th><th>Category</th><th>Status</th><th>Posted</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for post in posts %}
+          <tr>
+            <td class="ps-4 fw-semibold">{{ post.title }}</td>
+            <td>{{ post.category.title }}</td>
+            <td>
+              {% if post.status == "active" %}
+                <span class="badge-soft-success">Live</span>
+              {% elif post.status == "pending" %}
+                <span class="badge-soft-warning">Awaiting Approval</span>
+              {% else %}
+                <span class="badge-soft-danger">Not Approved</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ time_since(post.added_date) }}</td>
+            <td class="pe-4">
+              <a href="{{ url_for('blog.detail', slug=post.slug) }}" class="btn btn-link btn-sm">View</a>
+              <a href="{{ url_for('blog.edit', blog_id=post.blog_id) }}" class="btn btn-link btn-sm">Edit</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">You haven't written any posts yet.</p>
+{% endif %}

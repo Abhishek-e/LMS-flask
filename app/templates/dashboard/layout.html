@@ -12,14 +12,8 @@
             <div class="fw-bold">{{ current_user.full_name or "Student" }}</div>
             <div class="text-muted small text-truncate">{{ current_user.email }}</div>
           </div>
-          <ul class="nav flex-column pt-2">
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'my_courses' }}" href="{{ url_for('dashboard.my_courses') }}"><i class="bi bi-collection-play me-2"></i>My Courses</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'ebooks' }}" href="{{ url_for('dashboard.ebooks') }}"><i class="bi bi-book me-2"></i>My eBooks</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'messages' }}" href="{{ url_for('messaging.inbox') }}"><i class="bi bi-chat-dots me-2"></i>Messages</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'purchases' }}" href="{{ url_for('dashboard.purchases') }}"><i class="bi bi-receipt me-2"></i>Purchase History</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'badges' }}" href="{{ url_for('dashboard.badges') }}"><i class="bi bi-award me-2"></i>Badges</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'account' }}" href="{{ url_for('dashboard.account') }}"><i class="bi bi-person-gear me-2"></i>Account</a></li>
-          </ul>
+          {% set nav_items = student_nav_items() %}
+          {% include "_sidebar_nav.html" %}
           {% if current_user.is_admin or current_user.is_instructor %}
             <hr>
             {% if current_user.is_admin %}

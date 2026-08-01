@@ -789,6 +789,22 @@ def settings_system():
         _set_setting("contact_email", request.form.get("contact_email", "").strip())
         _set_setting("contact_phone", request.form.get("contact_phone", "").strip())
 
+        from app.utils import save_uploaded_image
+
+        if request.form.get("remove_logo"):
+            _set_setting("logo_url", "")
+        else:
+            logo_url = save_uploaded_image(request.files.get("logo"), "branding", allowed_ext=("png", "jpg", "jpeg", "svg", "webp"))
+            if logo_url:
+                _set_setting("logo_url", logo_url)
+
+        if request.form.get("remove_favicon"):
+            _set_setting("favicon_url", "")
+        else:
+            favicon_url = save_uploaded_image(request.files.get("favicon"), "branding", allowed_ext=("png", "ico", "svg"))
+            if favicon_url:
+                _set_setting("favicon_url", favicon_url)
+
         slides = []
         for title, subtitle, image in zip(
             request.form.getlist("slide_title"), request.form.getlist("slide_subtitle"), request.form.getlist("slide_image")
@@ -808,6 +824,8 @@ def settings_system():
         footer_about=_get_setting("footer_about", ""),
         contact_email=_get_setting("contact_email", ""),
         contact_phone=_get_setting("contact_phone", ""),
+        logo_url=_get_setting("logo_url", ""),
+        favicon_url=_get_setting("favicon_url", ""),
         slides=json.loads(_get_setting("homepage_slider", "[]") or "[]"),
     )
 
@@ -820,6 +838,16 @@ def settings_website():
         _set_setting("default_language", request.form.get("default_language", "").strip() or "English")
         _set_setting("live_class_provider", request.form.get("live_class_provider", "zoom"))
         _set_setting("live_class_default_duration", str(request.form.get("live_class_default_duration", type=int) or 60))
+
+        for currency in Currency.query.all():
+            symbol = request.form.get(f"currency_symbol_{currency.id}", "").strip()
+            if symbol:
+                currency.symbol = symbol
+            rate = request.form.get(f"currency_rate_{currency.id}", type=float)
+            if rate and rate > 0:
+                currency.exchange_rate = rate
+            currency.stripe_supported = bool(request.form.get(f"currency_stripe_{currency.id}"))
+            currency.razorpay_supported = bool(request.form.get(f"currency_razorpay_{currency.id}"))
 
         theme = request.form.get("active_theme")
         _set_setting("active_theme", theme if theme in ("theme1", "theme2") else "theme1")

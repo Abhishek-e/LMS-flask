@@ -18,7 +18,7 @@
             <div>
               <div class="fw-semibold small">
                 {{ s.device_label or "Unknown device" }}
-                {% if s.session_token == current_session_token %}<span class="badge bg-success ms-1">This device</span>{% endif %}
+                {% if s.session_token == current_session_token %}<span class="badge-soft-success ms-1">This device</span>{% endif %}
               </div>
               <div class="text-muted small">{{ s.ip_address or "Unknown IP" }} &middot; Active {{ time_since(s.last_seen_at) }}</div>
             </div>

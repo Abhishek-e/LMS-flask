@@ -5,7 +5,8 @@ from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
 
 from app.extensions import csrf, db, jwt, login_manager, mail, migrate, oauth
-from app.utils import merge_query, time_since, vimeo_embed_url, youtube_embed_url
+from app.nav import admin_nav_items, instructor_nav_items, student_nav_items
+from app.utils import format_price, merge_query, resolve_active_currency, time_since, vimeo_embed_url, youtube_embed_url
 
 
 def create_app(config_object="config.Config"):
@@ -22,6 +23,10 @@ def create_app(config_object="config.Config"):
     app.jinja_env.globals["vimeo_embed_url"] = vimeo_embed_url
     app.jinja_env.globals["merge_query"] = merge_query
     app.jinja_env.globals["time_since"] = time_since
+    app.jinja_env.globals["format_price"] = format_price
+    app.jinja_env.globals["student_nav_items"] = student_nav_items
+    app.jinja_env.globals["instructor_nav_items"] = instructor_nav_items
+    app.jinja_env.globals["admin_nav_items"] = admin_nav_items
     app.jinja_env.filters["from_json"] = lambda raw: json.loads(raw) if raw else []
 
     @app.context_processor
@@ -29,12 +34,21 @@ def create_app(config_object="config.Config"):
         return {"current_year": datetime.now(timezone.utc).year}
 
     @app.context_processor
+    def inject_active_currency():
+        from app.models.commerce import Currency
+
+        return {"active_currency": resolve_active_currency(), "all_currencies": Currency.query.order_by(Currency.code).all()}
+
+    @app.context_processor
     def inject_site_settings():
+        from flask import url_for
+
         from app.models.content import Settings
 
         rows = {row.key: row.value for row in Settings.query.filter(
             Settings.key.in_(
-                ["site_name", "site_tagline", "footer_about", "contact_email", "contact_phone", "active_theme"]
+                ["site_name", "site_tagline", "footer_about", "contact_email", "contact_phone", "active_theme",
+                 "logo_url", "favicon_url"]
             )
         ).all()}
         return {
@@ -44,6 +58,8 @@ def create_app(config_object="config.Config"):
             "contact_email": rows.get("contact_email") or "",
             "contact_phone": rows.get("contact_phone") or "",
             "active_theme": rows.get("active_theme") or "theme1",
+            "logo_url": rows.get("logo_url") or url_for("static", filename="img/logo-default.svg"),
+            "favicon_url": rows.get("favicon_url") or url_for("static", filename="img/favicon-default.svg"),
         }
 
     @app.context_processor
@@ -105,6 +121,7 @@ def create_app(config_object="config.Config"):
 
     from app.admin.routes import admin_bp
     from app.auth.routes import auth_bp
+    from app.blog.routes import blog_bp
     from app.cart.routes import cart_bp
     from app.checkout.routes import checkout_bp
     from app.courses.routes import courses_bp
@@ -118,6 +135,7 @@ def create_app(config_object="config.Config"):
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
+    app.register_blueprint(blog_bp)
     app.register_blueprint(courses_bp)
     app.register_blueprint(cart_bp)
     app.register_blueprint(checkout_bp)

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} — Academy LMS Blog{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 760px;">
+    {% if post.status != "active" %}
+      <div class="alert alert-warning" role="alert">
+        <i class="bi bi-eye me-1"></i>Preview — this post is {{ "awaiting admin approval" if post.status == "pending" else "not currently live" }}. Only you and admins can see it like this.
+      </div>
+    {% endif %}
+
+    <div class="mb-4" data-aos="fade-up">
+      <a href="{{ url_for('blog.list_posts') }}" class="text-muted small text-decoration-none"><i class="bi bi-arrow-left me-1"></i>Back to blog</a>
+    </div>
+
+    {% if post.thumbnail %}
+      <img src="{{ post.thumbnail }}" alt="" class="w-100 mb-4" style="border-radius:var(--radius-lg);max-height:360px;object-fit:cover;" data-aos="fade-up">
+    {% endif %}
+
+    <span class="badge-level mb-2 d-inline-block" data-aos="fade-up">{{ post.category.title }}</span>
+    <h1 class="font-hand mb-2" style="font-size:2.4rem;" data-aos="fade-up">{{ post.title }}</h1>
+    <p class="text-muted mb-4" data-aos="fade-up">By {{ post.author.full_name if post.author else "Academy LMS" }} &middot; {{ time_since(post.added_date) }}</p>
+
+    <div class="mb-5" style="white-space: pre-wrap; line-height: 1.7;" data-aos="fade-up">{{ post.description }}</div>
+
+    {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
+      <a href="{{ url_for('blog.edit', blog_id=post.blog_id) }}" class="btn btn-academy-outline btn-sm mb-5"><i class="bi bi-pencil me-1"></i>Edit post</a>
+    {% endif %}
+
+    <hr>
+
+    <h5 class="fw-bold mb-3 mt-4">{{ post.comments|length }} Comment{{ '' if post.comments|length == 1 else 's' }}</h5>
+
+    {% if current_user.is_authenticated %}
+      <form method="post" action="{{ url_for('blog.add_comment', slug=post.slug) }}" class="mb-4">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea name="comment" class="form-control mb-2" rows="3" placeholder="Add a comment…" required></textarea>
+        <button type="submit" class="btn btn-academy-primary btn-sm">Post comment</button>
+      </form>
+    {% else %}
+      <p class="text-muted small"><a href="{{ url_for('auth.login') }}">Log in</a> to leave a comment.</p>
+    {% endif %}
+
+    {% for c in comments %}
+      <div class="d-flex gap-3 mb-3">
+        <div class="icon-circle flex-shrink-0" style="width:40px;height:40px;font-size:1rem;"><i class="bi bi-person-fill"></i></div>
+        <div class="flex-grow-1">
+          <div class="card-academy p-3">
+            <div class="d-flex justify-content-between">
+              <span class="fw-semibold small">{{ c.user.full_name if c.user else "Member" }}</span>
+              <span class="text-muted small">{{ time_since(c.added_date) }}</span>
+            </div>
+            <p class="mb-0 mt-1" style="white-space: pre-wrap;">{{ c.comment }}</p>
+          </div>
+          {% for reply in c.replies %}
+            <div class="d-flex gap-2 mt-2 ms-4">
+              <div class="icon-circle flex-shrink-0" style="width:32px;height:32px;font-size:0.85rem;"><i class="bi bi-person-fill"></i></div>
+              <div class="card-academy p-3 flex-grow-1">
+                <div class="d-flex justify-content-between">
+                  <span class="fw-semibold small">{{ reply.user.full_name if reply.user else "Member" }}</span>
+                  <span class="text-muted small">{{ time_since(reply.added_date) }}</span>
+                </div>
+                <p class="mb-0 mt-1" style="white-space: pre-wrap;">{{ reply.comment }}</p>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% else %}
+      <p class="text-muted small">No comments yet.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

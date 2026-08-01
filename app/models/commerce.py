@@ -55,6 +55,9 @@ class Currency(db.Model):
     name = db.Column(db.String(255), nullable=False)
     code = db.Column(db.String(255), nullable=False, unique=True)
     symbol = db.Column(db.String(255), nullable=False)
+    # Relative to the base currency courses are priced in (USD) — display-only conversion,
+    # not what Stripe/Razorpay actually charge.
+    exchange_rate = db.Column(db.Numeric(10, 4), nullable=False, default=1)
     stripe_supported = db.Column(db.Boolean, nullable=False, default=False)
     razorpay_supported = db.Column(db.Boolean, nullable=False, default=False)
 

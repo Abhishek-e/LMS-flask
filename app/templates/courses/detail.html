@@ -169,10 +169,10 @@
               {% if course.is_free_course %}
                 <span class="price-current fs-3">Free</span>
               {% elif course.discount_flag %}
-                <span class="price-current fs-3">${{ '%.2f'|format(course.discounted_price) }}</span>
-                <span class="price-original">${{ '%.2f'|format(course.price) }}</span>
+                <span class="price-current fs-3">{{ format_price(course.discounted_price) }}</span>
+                <span class="price-original">{{ format_price(course.price) }}</span>
               {% else %}
-                <span class="price-current fs-3">${{ '%.2f'|format(course.price or 0) }}</span>
+                <span class="price-current fs-3">{{ format_price(course.price or 0) }}</span>
               {% endif %}
             </div>
 

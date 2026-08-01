@@ -19,9 +19,11 @@
   --gray-600: #475569;
   --gray-100: #f1f5f9;
   --radius-lg: 18px;
+  --radius-md: 12px;
   --radius-pill: 10px;
   --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 6px rgba(15, 23, 42, 0.05);
   --shadow-lift: 0 16px 32px rgba(67, 56, 202, 0.14);
+  --primary-glow: rgba(67, 56, 202, 0.15);
 }
 
 [data-theme="theme2"] body {

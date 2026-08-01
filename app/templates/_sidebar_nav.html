@@ -1,0 +1,38 @@
+<div class="d-lg-none mb-2">
+  <button class="btn btn-academy-outline btn-sm w-100 d-flex justify-content-between align-items-center" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMobileNav">
+    <span><i class="bi bi-list me-2"></i>Menu</span>
+    <i class="bi bi-chevron-down"></i>
+  </button>
+</div>
+<div class="collapse d-lg-block" id="sidebarMobileNav">
+  <ul class="nav flex-column pt-2">
+    {% for item in nav_items %}
+      {% if item.children %}
+        {% set group_active = item.children|selectattr('key', 'equalto', active)|list|length > 0 %}
+        <li class="nav-item">
+          <a class="nav-link d-flex justify-content-between align-items-center {{ 'fw-semibold' if group_active }}" href="#sidebarGroup-{{ item.key }}" data-bs-toggle="collapse" role="button" aria-expanded="{{ 'true' if group_active else 'false' }}">
+            <span><i class="bi {{ item.icon }} me-2"></i>{{ item.label }}</span>
+            <i class="bi bi-chevron-down sidebar-caret"></i>
+          </a>
+          <div class="collapse {{ 'show' if group_active }}" id="sidebarGroup-{{ item.key }}">
+            <ul class="nav flex-column sidebar-subnav">
+              {% for child in item.children %}
+                <li class="nav-item">
+                  <a class="nav-link {{ 'active fw-semibold' if active == child.key }}" href="{{ url_for(child.endpoint, **child.get('params', {})) }}">
+                    <i class="bi {{ child.icon }} me-2"></i>{{ child.label }}
+                  </a>
+                </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </li>
+      {% else %}
+        <li class="nav-item">
+          <a class="nav-link {{ 'active fw-semibold' if active == item.key }}" href="{{ url_for(item.endpoint, **item.get('params', {})) }}">
+            <i class="bi {{ item.icon }} me-2"></i>{{ item.label }}
+          </a>
+        </li>
+      {% endif %}
+    {% endfor %}
+  </ul>
+</div>

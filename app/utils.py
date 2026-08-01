@@ -1,4 +1,6 @@
+import os
 import re
+import uuid
 from datetime import datetime, timezone
 
 
@@ -60,6 +62,61 @@ def merge_query(base, **overrides):
     merged = dict(base)
     merged.update(overrides)
     return {k: v for k, v in merged.items() if v not in (None, "")}
+
+
+def save_uploaded_image(file_storage, subfolder, allowed_ext=("png", "jpg", "jpeg", "svg", "ico", "webp")):
+    """Saves an uploaded image under UPLOAD_FOLDER/<subfolder>/ with a generated filename
+    (sidesteps collisions and path-traversal from the original name entirely) and returns
+    its /static/ URL, or None if no file was given or its extension isn't allowed."""
+    if not file_storage or not file_storage.filename:
+        return None
+
+    ext = file_storage.filename.rsplit(".", 1)[-1].lower() if "." in file_storage.filename else ""
+    if ext not in allowed_ext:
+        return None
+
+    from flask import current_app, url_for
+
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    folder = os.path.join(current_app.config["UPLOAD_FOLDER"], subfolder)
+    os.makedirs(folder, exist_ok=True)
+    file_storage.save(os.path.join(folder, filename))
+
+    return url_for("static", filename=f"uploads/{subfolder}/{filename}")
+
+
+def resolve_active_currency():
+    """Session's chosen currency if set, else the site's configured default, else a
+    zero-config USD fallback so price rendering never raises. Cached on flask.g so a
+    page rendering many prices (course grids) only resolves this once per request."""
+    from flask import g, session
+
+    if hasattr(g, "_active_currency"):
+        return g._active_currency
+
+    from app.models.commerce import Currency
+    from app.models.content import Settings
+
+    currency = None
+    code = session.get("currency_code")
+    if code:
+        currency = Currency.query.filter_by(code=code).first()
+    if not currency:
+        default_row = Settings.query.filter_by(key="default_currency_code").first()
+        currency = Currency.query.filter_by(code=(default_row.value if default_row else "USD")).first()
+    if not currency:
+        currency = Currency(code="USD", symbol="$", exchange_rate=1)
+
+    g._active_currency = currency
+    return currency
+
+
+def format_price(amount):
+    """Renders a USD-priced amount in the visitor's active currency — display-only
+    conversion; checkout still charges through whatever currency each gateway uses."""
+    currency = resolve_active_currency()
+    converted = float(amount or 0) * float(currency.exchange_rate)
+    return f"{currency.symbol}{converted:,.2f}"
 
 
 def default_landing_url(user):

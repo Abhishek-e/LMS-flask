@@ -32,8 +32,8 @@
               {% for row in rows %}
                 <td>
                   {% if row.course.is_free_course %}Free
-                  {% elif row.course.discount_flag %}${{ '%.2f'|format(row.course.discounted_price) }} <span class="price-original">${{ '%.2f'|format(row.course.price) }}</span>
-                  {% else %}${{ '%.2f'|format(row.course.price or 0) }}{% endif %}
+                  {% elif row.course.discount_flag %}{{ format_price(row.course.discounted_price) }} <span class="price-original">{{ format_price(row.course.price) }}</span>
+                  {% else %}{{ format_price(row.course.price or 0) }}{% endif %}
                 </td>
               {% endfor %}
             </tr>

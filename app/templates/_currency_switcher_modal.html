@@ -1,0 +1,25 @@
+<div class="modal fade" id="currencyModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('main.switch_currency') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Choose currency</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="text-muted small">Changes how prices display everywhere on the site. Checkout still charges through whichever gateway the course is set up for.</p>
+          {% for c in all_currencies %}
+            <label class="currency-option d-flex align-items-center gap-2 p-2 rounded-3 mb-1">
+              <input type="radio" name="currency_code" value="{{ c.code }}" class="form-check-input" {{ 'checked' if c.code == active_currency.code }}>
+              <span class="fw-semibold">{{ c.symbol }}</span> {{ c.name }} <span class="text-muted small">({{ c.code }})</span>
+            </label>
+          {% endfor %}
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-academy-primary w-100">Apply</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

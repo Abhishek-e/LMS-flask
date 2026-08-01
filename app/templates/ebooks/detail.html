@@ -16,7 +16,7 @@
           </div>
           <div class="p-4">
             <div class="mb-3">
-              <span class="price-current fs-3">{{ "Free" if ebook.is_free else "$%.2f"|format(ebook.discounted_price if ebook.discount_flag else (ebook.price or 0)) }}</span>
+              <span class="price-current fs-3">{{ "Free" if ebook.is_free else format_price(ebook.discounted_price if ebook.discount_flag else (ebook.price or 0)) }}</span>
             </div>
 
             {% if owned %}

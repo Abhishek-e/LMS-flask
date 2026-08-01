@@ -1,0 +1,60 @@
+{% extends "admin/layout.html" %}
+{% set active = "blog_manage" %}
+{% block title %}Blog — Admin{% endblock %}
+{% block admin_content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h4 class="fw-bold mb-0">All Posts</h4>
+  <a href="{{ url_for('blog.admin_categories') }}" class="btn btn-academy-outline btn-sm"><i class="bi bi-tags me-1"></i>Categories</a>
+</div>
+
+<ul class="nav nav-pills mb-4">
+  <li class="nav-item"><a class="nav-link {{ 'active' if not status_filter }}" href="{{ url_for('blog.admin_manage') }}">All</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'pending' }}" href="{{ url_for('blog.admin_manage', status='pending') }}">Pending {{ ('(' ~ pending_count ~ ')') if pending_count }}</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'active' }}" href="{{ url_for('blog.admin_manage', status='active') }}">Live</a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if status_filter == 'inactive' }}" href="{{ url_for('blog.admin_manage', status='inactive') }}">Not Approved</a></li>
+</ul>
+
+{% if posts %}
+  <div class="card card-academy p-0">
+    <table class="table mb-0 align-middle">
+      <thead><tr><th class="ps-4">Title</th><th>Author</th><th>Category</th><th>Status</th><th>Posted</th><th class="pe-4">Actions</th></tr></thead>
+      <tbody>
+        {% for post in posts %}
+          <tr>
+            <td class="ps-4 fw-semibold">{{ post.title }}</td>
+            <td>{{ post.author.full_name if post.author else "—" }}</td>
+            <td>{{ post.category.title }}</td>
+            <td>
+              {% if post.status == "active" %}
+                <span class="badge-soft-success">Live</span>
+              {% elif post.status == "pending" %}
+                <span class="badge-soft-warning">Awaiting Approval</span>
+              {% else %}
+                <span class="badge-soft-danger">Not Approved</span>
+              {% endif %}
+            </td>
+            <td class="text-muted small">{{ time_since(post.added_date) }}</td>
+            <td class="pe-4 d-flex gap-1">
+              <a href="{{ url_for('blog.detail', slug=post.slug) }}" class="btn btn-link btn-sm">View</a>
+              {% if post.status != "active" %}
+                <form method="post" action="{{ url_for('blog.admin_approve', blog_id=post.blog_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm text-success">Approve</button>
+                </form>
+              {% endif %}
+              {% if post.status != "inactive" %}
+                <form method="post" action="{{ url_for('blog.admin_reject', blog_id=post.blog_id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-link btn-sm text-danger">Reject</button>
+                </form>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <p class="text-muted text-center py-5">No posts{{ " with this status" if status_filter }}.</p>
+{% endif %}
+{% endblock %}

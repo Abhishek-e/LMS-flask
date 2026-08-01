@@ -18,10 +18,10 @@
               </div>
               <div class="text-end">
                 {% if course.discount_flag %}
-                  <div class="price-current">${{ '%.2f'|format(course.discounted_price) }}</div>
-                  <div class="price-original">${{ '%.2f'|format(course.price) }}</div>
+                  <div class="price-current">{{ format_price(course.discounted_price) }}</div>
+                  <div class="price-original">{{ format_price(course.price) }}</div>
                 {% else %}
-                  <div class="price-current">${{ '%.2f'|format(course.price or 0) }}</div>
+                  <div class="price-current">{{ format_price(course.price or 0) }}</div>
                 {% endif %}
               </div>
               <form method="post" action="{{ url_for('cart.remove', course_id=course.id) }}">
@@ -34,12 +34,12 @@
         <div class="col-lg-4" data-aos="fade-up" data-aos-delay="100">
           <div class="card card-academy p-4">
             <h5 class="fw-bold mb-3">Order summary</h5>
-            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>${{ '%.2f'|format(subtotal) }}</span></div>
+            <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span>{{ format_price(subtotal) }}</span></div>
             {% if coupon %}
-              <div class="d-flex justify-content-between mb-2 text-success"><span>Coupon ({{ coupon.code }})</span><span>-${{ '%.2f'|format(discount) }}</span></div>
+              <div class="d-flex justify-content-between mb-2 text-success"><span>Coupon ({{ coupon.code }})</span><span>-{{ format_price(discount) }}</span></div>
             {% endif %}
             <hr>
-            <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>${{ '%.2f'|format(total) }}</span></div>
+            <div class="d-flex justify-content-between fw-bold fs-5 mb-3"><span>Total</span><span>{{ format_price(total) }}</span></div>
 
             <form method="post" action="{{ url_for('cart.apply_coupon') }}" class="d-flex gap-2 mb-3">
               <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

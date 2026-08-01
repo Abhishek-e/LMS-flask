@@ -11,9 +11,9 @@
 </div>
 
 <ul class="nav nav-pills mb-4">
-  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'admin' }}" href="{{ url_for('admin.users', tab='admin') }}">Admins <span class="badge bg-light text-dark ms-1">{{ counts.admin }}</span></a></li>
-  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'instructor' }}" href="{{ url_for('admin.users', tab='instructor') }}">Instructors <span class="badge bg-light text-dark ms-1">{{ counts.instructor }}</span></a></li>
-  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'student' }}" href="{{ url_for('admin.users', tab='student') }}">Students <span class="badge bg-light text-dark ms-1">{{ counts.student }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'admin' }}" href="{{ url_for('admin.users', tab='admin') }}">Admins <span class="badge-soft-muted ms-1">{{ counts.admin }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'instructor' }}" href="{{ url_for('admin.users', tab='instructor') }}">Instructors <span class="badge-soft-muted ms-1">{{ counts.instructor }}</span></a></li>
+  <li class="nav-item"><a class="nav-link {{ 'active' if tab == 'student' }}" href="{{ url_for('admin.users', tab='student') }}">Students <span class="badge-soft-muted ms-1">{{ counts.student }}</span></a></li>
 </ul>
 
 <div class="collapse mb-4" id="bulkUpload">

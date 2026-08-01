@@ -1,10 +1,20 @@
 import json
 
-from flask import Blueprint, render_template
+from flask import Blueprint, redirect, render_template, request, session, url_for
 
 from app.models.content import Settings
 
 main_bp = Blueprint("main", __name__, template_folder="../templates/main")
+
+
+@main_bp.route("/currency/switch", methods=["POST"])
+def switch_currency():
+    from app.models.commerce import Currency
+
+    code = request.form.get("currency_code")
+    if code and Currency.query.filter_by(code=code).first():
+        session["currency_code"] = code
+    return redirect(request.referrer or url_for("main.home"))
 
 
 @main_bp.route("/")

@@ -20,7 +20,7 @@
               <div class="fw-bold">Theme One</div>
               <div class="text-muted small">Current look — violet, pill buttons, soft shadows</div>
             </div>
-            <span class="badge bg-secondary">Primary</span>
+            <span class="badge-soft-muted">Primary</span>
           </div>
         </label>
       </div>
@@ -33,7 +33,7 @@
               <div class="fw-bold">Theme Two</div>
               <div class="text-muted small">New — indigo/emerald, bordered cards, modern SaaS look</div>
             </div>
-            <span class="badge bg-light text-dark border">New</span>
+            <span class="badge-soft-success">New</span>
           </div>
         </label>
       </div>
@@ -41,8 +41,9 @@
   </div>
 
   <div class="card card-academy p-4 mb-4">
-    <h6 class="fw-bold mb-3">Currency &amp; language</h6>
-    <div class="row g-3">
+    <h6 class="fw-bold mb-1">Currency &amp; language</h6>
+    <p class="text-muted small mb-3">The default is what signed-out visitors see; anyone can switch currency from the picker in the navbar, which only changes how prices <em>display</em> — checkout still charges through whichever gateway the course/instructor is set up for.</p>
+    <div class="row g-3 mb-4">
       <div class="col-md-6">
         <label class="form-label">Default currency</label>
         <select name="default_currency_code" class="form-select">
@@ -57,6 +58,34 @@
         <input type="text" name="default_language" class="form-control" value="{{ default_language }}">
       </div>
     </div>
+
+    {% if currencies %}
+      <label class="form-label">Exchange rates (relative to USD, the currency courses are priced in)</label>
+      <div class="table-responsive">
+        <table class="table align-middle">
+          <thead>
+            <tr class="text-muted small text-uppercase">
+              <th>Currency</th>
+              <th style="width:110px;">Symbol</th>
+              <th style="width:140px;">Rate vs USD</th>
+              <th style="width:90px;">Stripe</th>
+              <th style="width:90px;">Razorpay</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in currencies %}
+              <tr>
+                <td>{{ c.name }} <span class="text-muted small">({{ c.code }})</span></td>
+                <td><input type="text" name="currency_symbol_{{ c.id }}" class="form-control form-control-sm" value="{{ c.symbol }}" maxlength="10"></td>
+                <td><input type="number" name="currency_rate_{{ c.id }}" class="form-control form-control-sm" value="{{ c.exchange_rate }}" min="0.0001" step="0.0001"></td>
+                <td><input type="checkbox" name="currency_stripe_{{ c.id }}" class="form-check-input" {{ 'checked' if c.stripe_supported }}></td>
+                <td><input type="checkbox" name="currency_razorpay_{{ c.id }}" class="form-check-input" {{ 'checked' if c.razorpay_supported }}></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
   </div>
 
   <div class="card card-academy p-4 mb-4">

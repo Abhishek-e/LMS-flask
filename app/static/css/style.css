@@ -11,9 +11,12 @@
   --gray-600: #6b7280;
   --gray-100: #f3f4f6;
   --radius-lg: 20px;
+  --radius-md: 14px;
   --radius-pill: 999px;
   --shadow-soft: 0 10px 30px rgba(124, 58, 237, 0.12);
   --shadow-lift: 0 16px 40px rgba(124, 58, 237, 0.18);
+  --primary-glow: rgba(124, 58, 237, 0.15);
+  --font-hand: "Caveat", cursive;
 }
 
 /* --ink is text color only; decorative dark surfaces (footer, theme2's .step-num) use
@@ -43,10 +46,6 @@ a {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-}
-
-.navbar-academy .navbar-brand i {
-  color: var(--primary);
 }
 
 .navbar-academy .nav-link {
@@ -92,6 +91,25 @@ a {
   color: #fff;
 }
 
+/* White pill button for CTAs sitting on a colored/gradient banner, where the outline
+   variant's transparent background would be low-contrast. */
+.btn-academy-ghost {
+  background: #fff;
+  border: none;
+  color: var(--primary-dark);
+  border-radius: var(--radius-pill);
+  padding: 0.65rem 1.6rem;
+  font-weight: 600;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-academy-ghost:hover {
+  transform: translateY(-2px);
+  color: var(--primary-dark);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.18);
+}
+
 /* Icon-only nav buttons (notifications/messages/wishlist/cart) stay circular in every
    theme — they shouldn't follow --radius-pill, which themes also use for pill-shaped
    text buttons and can be much smaller than 50% (see theme2.css). */
@@ -108,6 +126,15 @@ a {
 /* Day/night toggle: light-mode icon shows by default, dark-mode.css flips this. */
 .mode-icon-dark {
   display: none;
+}
+
+.currency-option {
+  cursor: pointer;
+  transition: background 0.1s ease;
+}
+
+.currency-option:hover {
+  background: var(--gray-100);
 }
 
 /* ---------- Hero ---------- */
@@ -127,6 +154,13 @@ a {
 .hero-academy p.lead {
   color: var(--gray-600);
   font-size: 1.1rem;
+}
+
+/* Handwritten accent — brand wordmark, hero headline highlight, blog post titles only.
+   Never body copy/forms/buttons/dashboard UI, where a script face hurts readability. */
+.font-hand {
+  font-family: var(--font-hand);
+  font-weight: 700;
 }
 
 .hero-badge-floating {
@@ -187,7 +221,7 @@ a {
 }
 
 .category-card {
-  border-radius: 16px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   position: relative;
   aspect-ratio: 4 / 3;
@@ -287,14 +321,28 @@ a {
   margin: 3.5rem auto;
 }
 
-.auth-card .form-control {
-  border-radius: 12px;
+/* ---------- Forms (sitewide — auth pages used to be the only themed forms; every
+   other form in the app rendered as bare unthemed Bootstrap inputs) ---------- */
+.form-control,
+.form-select {
+  border-radius: var(--radius-md);
   padding: 0.65rem 1rem;
 }
 
-.auth-card .form-control:focus {
+.form-control:focus,
+.form-select:focus {
   border-color: var(--primary-light);
-  box-shadow: 0 0 0 0.2rem rgba(124, 58, 237, 0.15);
+  box-shadow: 0 0 0 0.2rem var(--primary-glow);
+}
+
+.form-check-input:checked {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+
+.form-label {
+  font-weight: 600;
+  font-size: 0.85rem;
 }
 
 /* ---------- Course cards ---------- */
@@ -328,6 +376,43 @@ a {
 .badge-free {
   background: #dcfce7;
   color: #15803d;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+/* ---------- Status badges (session/theme/role tags, blog approval state, etc.) ---------- */
+.badge-soft-success {
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+.badge-soft-warning {
+  background: #fef3c7;
+  color: #b45309;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+.badge-soft-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+  font-weight: 600;
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.7rem;
+  font-size: 0.72rem;
+}
+
+.badge-soft-muted {
+  background: var(--gray-100);
+  color: var(--gray-600);
   font-weight: 600;
   border-radius: var(--radius-pill);
   padding: 0.25rem 0.7rem;
@@ -439,7 +524,7 @@ a {
 
 .theme-pick-swatch {
   height: 64px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
 }
 
 /* ---------- Dashboard sidebar ---------- */
@@ -457,4 +542,25 @@ a {
 .card-academy .nav-link.active {
   background: var(--primary-bg-soft);
   color: var(--primary-dark);
+}
+
+.sidebar-caret {
+  font-size: 0.75rem;
+  transition: transform 0.2s ease;
+}
+
+[data-bs-toggle="collapse"][aria-expanded="true"] .sidebar-caret {
+  transform: rotate(180deg);
+}
+
+.sidebar-subnav {
+  padding-left: 1.1rem;
+  border-left: 2px solid var(--gray-100);
+  margin-left: 0.9rem;
+}
+
+.sidebar-subnav .nav-link {
+  font-size: 0.9rem;
+  padding-top: 0.4rem;
+  padding-bottom: 0.4rem;
 }

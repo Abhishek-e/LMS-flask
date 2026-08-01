@@ -9,16 +9,19 @@
       {% for course in courses %}
         <div class="d-flex justify-content-between align-items-center py-2 {{ 'border-bottom' if not loop.last }}">
           <span>{{ course.title }}</span>
-          <span>${{ '%.2f'|format(course.discounted_price if course.discount_flag else (course.price or 0)) }}</span>
+          <span>{{ format_price(course.discounted_price if course.discount_flag else (course.price or 0)) }}</span>
         </div>
       {% endfor %}
       <div class="d-flex justify-content-between pt-3 mt-2 border-top">
-        <span class="text-muted">Subtotal</span><span>${{ '%.2f'|format(subtotal) }}</span>
+        <span class="text-muted">Subtotal</span><span>{{ format_price(subtotal) }}</span>
       </div>
       {% if coupon %}
-        <div class="d-flex justify-content-between text-success"><span>Coupon ({{ coupon.code }})</span><span>-${{ '%.2f'|format(discount) }}</span></div>
+        <div class="d-flex justify-content-between text-success"><span>Coupon ({{ coupon.code }})</span><span>-{{ format_price(discount) }}</span></div>
       {% endif %}
-      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total due</span><span>${{ '%.2f'|format(total) }}</span></div>
+      <div class="d-flex justify-content-between fw-bold fs-5 mt-2"><span>Total due</span><span>{{ format_price(total) }}</span></div>
+      {% if active_currency.code != "USD" %}
+        <p class="text-muted small mt-2 mb-0">Shown in {{ active_currency.code }} for reference — your payment method will be charged in its own currency by the gateway.</p>
+      {% endif %}
     </div>
 
     <div class="card card-academy p-4" data-aos="fade-up" data-aos-delay="100">

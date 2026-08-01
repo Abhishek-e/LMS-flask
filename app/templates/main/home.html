@@ -8,11 +8,11 @@
     <div class="row align-items-center g-5">
       <div class="col-lg-6" data-aos="fade-up">
         {% if site_tagline %}<p class="text-uppercase fw-bold small mb-2" style="color:var(--primary);letter-spacing:.06em;">{{ site_tagline }}</p>{% endif %}
-        <h1>Start learning from the <span style="color:var(--primary)">best platform</span></h1>
+        <h1>Start learning from the <span class="font-hand" style="color:var(--primary)">best platform</span></h1>
         <p class="lead mt-3">Study any topic, at any pace. Build real skills with structured courses, hands-on quizzes, and instructors who actually respond.</p>
         <div class="d-flex gap-3 mt-4">
           {% if current_user.is_authenticated %}
-            <a href="#" class="btn btn-academy-primary btn-lg">Browse courses</a>
+            <a href="{{ url_for('courses.catalog') }}" class="btn btn-academy-primary btn-lg">Browse courses</a>
           {% else %}
             <a href="{{ url_for('auth.signup') }}" class="btn btn-academy-primary btn-lg">Get started free</a>
             <a href="{{ url_for('auth.login') }}" class="btn btn-academy-outline btn-lg">Log in</a>
@@ -135,7 +135,7 @@
     <div class="rounded-4 p-5 text-center text-white" style="background:linear-gradient(135deg, var(--primary), var(--primary-dark));" data-aos="zoom-in">
       <h2 class="fw-bold mb-2">Ready to start learning?</h2>
       <p class="mb-4 opacity-75">Create a free account in seconds — no credit card required.</p>
-      <a href="{{ url_for('auth.signup') }}" class="btn btn-light btn-lg rounded-pill fw-semibold px-4">Join Academy LMS</a>
+      <a href="{{ url_for('auth.signup') }}" class="btn btn-academy-ghost btn-lg fw-semibold px-4">Join Academy LMS</a>
     </div>
   </div>
 </section>

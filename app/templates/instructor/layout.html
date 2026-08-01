@@ -16,16 +16,8 @@
           {% if current_user.is_admin %}
             {% include "admin/_sidebar_nav.html" %}
           {% else %}
-          <ul class="nav flex-column pt-2">
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'overview' }}" href="{{ url_for('instructor.overview') }}"><i class="bi bi-graph-up me-2"></i>Analytics</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'courses' }}" href="{{ url_for('instructor.courses') }}"><i class="bi bi-collection-play me-2"></i>My Courses</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'ebooks' }}" href="{{ url_for('instructor.ebooks') }}"><i class="bi bi-book me-2"></i>eBooks</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'bookings' }}" href="{{ url_for('instructor.bookings') }}"><i class="bi bi-calendar-check me-2"></i>Tutor Booking</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'payouts' }}" href="{{ url_for('instructor.payouts') }}"><i class="bi bi-cash-coin me-2"></i>Payout Report</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'zoom' }}" href="{{ url_for('instructor.zoom_settings') }}"><i class="bi bi-camera-video me-2"></i>Zoom Class Settings</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'affiliate' }}" href="{{ url_for('instructor.affiliate') }}"><i class="bi bi-people me-2"></i>Become an Affiliate</a></li>
-            <li class="nav-item"><a class="nav-link {{ 'active fw-semibold' if active == 'profile' }}" href="{{ url_for('instructor.profile') }}"><i class="bi bi-person-gear me-2"></i>My Profile</a></li>
-          </ul>
+            {% set nav_items = instructor_nav_items() %}
+            {% include "_sidebar_nav.html" %}
           {% endif %}
           <hr>
           {% if current_user.is_admin %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit post" if post else "Write a post" }} — Academy LMS{% endblock %}
+{% block content %}
+<section class="py-5">
+  <div class="container" style="max-width: 720px;">
+    <h1 class="section-title mb-1">{{ "Edit post" if post else "Write a post" }}</h1>
+    <p class="section-subtitle mb-4">
+      {% if current_user.is_admin %}
+        Published immediately once you submit.
+      {% else %}
+        Reviewed by an admin before it goes live — you'll see "Awaiting Admin Approval" on your post until then.
+      {% endif %}
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="card card-academy p-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="mb-3">
+        <label class="form-label">Title</label>
+        <input type="text" name="title" class="form-control" value="{{ post.title if post else '' }}" required>
+      </div>
+
+      <div class="row g-3 mb-3">
+        <div class="col-md-6">
+          <label class="form-label">Category</label>
+          <select name="blog_category_id" class="form-select" required>
+            <option value="">Choose a category…</option>
+            {% for cat in categories %}
+              <option value="{{ cat.blog_category_id }}" {{ 'selected' if post and post.blog_category_id == cat.blog_category_id }}>{{ cat.title }}</option>
+            {% endfor %}
+          </select>
+          {% if not categories %}<p class="text-muted small mt-1">No categories yet — an admin needs to add one first.</p>{% endif %}
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Cover image (optional)</label>
+          <input type="file" name="thumbnail" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Body</label>
+        <textarea name="description" class="form-control" rows="10" required>{{ post.description if post else '' }}</textarea>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label">Keywords (optional, comma-separated, helps search)</label>
+        <input type="text" name="keywords" class="form-control" value="{{ post.keywords if post else '' }}">
+      </div>
+
+      <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-academy-primary">{{ "Save changes" if post else ("Publish" if current_user.is_admin else "Submit for review") }}</button>
+        <a href="{{ url_for('blog.mine') }}" class="btn btn-academy-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

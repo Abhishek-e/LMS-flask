@@ -4,7 +4,7 @@
 {% block admin_content %}
 <h4 class="fw-bold mb-4">System Settings</h4>
 
-<form method="post">
+<form method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <div class="card card-academy p-4 mb-4">
@@ -23,7 +23,7 @@
       <label class="form-label">Footer "about" blurb</label>
       <textarea name="footer_about" class="form-control" rows="2">{{ footer_about }}</textarea>
     </div>
-    <div class="row g-3">
+    <div class="row g-3 mb-3">
       <div class="col-md-6">
         <label class="form-label">Contact email</label>
         <input type="email" name="contact_email" class="form-control" value="{{ contact_email }}">
@@ -31,6 +31,37 @@
       <div class="col-md-6">
         <label class="form-label">Contact phone</label>
         <input type="text" name="contact_phone" class="form-control" value="{{ contact_phone }}">
+      </div>
+    </div>
+    <hr>
+    <div class="row g-4">
+      <div class="col-md-6">
+        <label class="form-label d-block">Logo</label>
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <img src="{{ logo_url or url_for('static', filename='img/logo-default.svg') }}" alt="Current logo" style="width:56px;height:56px;border-radius:var(--radius-md);object-fit:cover;">
+          <div class="text-muted small">{{ "Custom logo uploaded" if logo_url else "Using the default mark" }}</div>
+        </div>
+        <input type="file" name="logo" class="form-control" accept=".png,.jpg,.jpeg,.svg,.webp">
+        {% if logo_url %}
+          <div class="form-check mt-2">
+            <input type="checkbox" name="remove_logo" value="1" class="form-check-input" id="removeLogo">
+            <label class="form-check-label small" for="removeLogo">Remove and revert to the default mark</label>
+          </div>
+        {% endif %}
+      </div>
+      <div class="col-md-6">
+        <label class="form-label d-block">Favicon</label>
+        <div class="d-flex align-items-center gap-3 mb-2">
+          <img src="{{ favicon_url or url_for('static', filename='img/favicon-default.svg') }}" alt="Current favicon" style="width:32px;height:32px;border-radius:8px;object-fit:cover;">
+          <div class="text-muted small">{{ "Custom favicon uploaded" if favicon_url else "Using the default mark" }}</div>
+        </div>
+        <input type="file" name="favicon" class="form-control" accept=".png,.ico,.svg">
+        {% if favicon_url %}
+          <div class="form-check mt-2">
+            <input type="checkbox" name="remove_favicon" value="1" class="form-check-input" id="removeFavicon">
+            <label class="form-check-label small" for="removeFavicon">Remove and revert to the default mark</label>
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>
