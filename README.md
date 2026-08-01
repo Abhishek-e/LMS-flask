@@ -44,7 +44,7 @@ Google sign-in is optional locally: leave `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECR
 Two supported paths, either running against the same SQLAlchemy models — no code differs between them beyond `DATABASE_URL` and which requirements file you install:
 
 - **cPanel (Passenger, MySQL/MariaDB)**: see [DEPLOYMENT.md](DEPLOYMENT.md) for the full walkthrough. Uses `passenger_wsgi.py` and `requirements-cpanel.txt`.
-- **Render (gunicorn, MySQL/MariaDB)**: connect this repo in Render — it picks up `render.yaml` automatically. Uses `wsgi.py` and `requirements-render.txt`.
+- **Render (gunicorn, managed PostgreSQL)**: connect this repo in Render — it picks up `render.yaml` automatically, including provisioning its own Postgres database (cPanel's shared MySQL blocks external port 3306, so this avoids that entirely rather than fighting it). Uses `wsgi.py` and `requirements-render.txt`.
 
 ## Project structure
 

@@ -1,6 +1,17 @@
 # Render Blueprint — lets Render auto-detect this service when you connect the GitHub
 # repo ("New +" -> "Blueprint"). Not required: you can also just create a Web Service
 # manually in Render's dashboard and set these same values by hand.
+#
+# Database: Render's own managed PostgreSQL, not the cPanel MySQL used for the cPanel
+# deployment path — cPanel's shared hosting blocks external port 3306 access (confirmed:
+# both Render and a direct client connection timed out), and this app was originally
+# built Postgres-first, so this is the smaller change rather than fighting that firewall.
+databases:
+  - name: academy-lms-db
+    plan: free
+    databaseName: academy_lms
+    user: academy_lms
+
 services:
   - type: web
     name: academy-lms
@@ -21,10 +32,12 @@ services:
         generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: academy-lms-db
+          property: connectionString
       # Everything below has no safe default - set these in the Render dashboard
       # (Environment tab) after the first deploy, then trigger a manual redeploy.
-      - key: DATABASE_URL
-        sync: false
       - key: GOOGLE_CLIENT_ID
         sync: false
       - key: GOOGLE_CLIENT_SECRET
