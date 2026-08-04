@@ -1,17 +1,19 @@
 import json
+import os
 
 import click
 
 from datetime import datetime, timedelta, timezone
 
 from app.extensions import db
+from app.main.routes import DEFAULT_HOMEPAGE_FEATURES
 from app.models.category import Category
 from app.models.commerce import Coupon, Currency, PaymentGateway
 from app.models.content import Settings
 from app.models.course import Course
 from app.models.curriculum import Lesson, Section
 from app.models.quiz import Question
-from app.models.review import Comment
+from app.models.review import Comment, Rating
 from app.models.role_permission import ROLE_ADMIN, ROLE_STUDENT, Role
 from app.models.support import Badge
 from app.models.user import User
@@ -23,11 +25,16 @@ DEV_ADMIN_PASSWORD = "Admin@12345"
 def register_cli(app):
     app.cli.add_command(seed)
     app.cli.add_command(seed_demo)
+    app.cli.add_command(install)
 
 
 @click.command("seed")
 def seed():
     """Idempotent baseline data: roles, currencies, payment gateways, core settings, a dev admin account."""
+    _run_seed()
+
+
+def _run_seed():
     if not Role.query.get(ROLE_ADMIN):
         db.session.add(Role(id=ROLE_ADMIN, name="Admin"))
     if not Role.query.get(ROLE_STUDENT):
@@ -113,6 +120,20 @@ def seed_demo():
         instructor.set_password("Instructor@12345")
         db.session.add(instructor)
         db.session.flush()
+
+    demo_students = {}
+    for first, last, email in [
+        ("Priya", "Nair", "priya.nair@example.com"),
+        ("Marcus", "Webb", "marcus.webb@example.com"),
+        ("Elena", "Ortiz", "elena.ortiz@example.com"),
+    ]:
+        student = User.query.filter_by(email=email).first()
+        if not student:
+            student = User(first_name=first, last_name=last, email=email, role_id=ROLE_STUDENT, status=1)
+            student.set_password("Student@12345")
+            db.session.add(student)
+            db.session.flush()
+        demo_students[email] = student
 
     demo_courses = [
         {
@@ -245,5 +266,65 @@ def seed_demo():
             )
         )
 
+    # Homepage Builder (app/admin/routes.py:settings_homepage) content — only touches
+    # settings that are genuinely unset/empty, so admin edits are never overwritten.
+    homepage_hero_defaults = {
+        "homepage_hero_headline": "Start learning from the",
+        "homepage_hero_highlight": "best platform",
+        "homepage_hero_subtext": "Study any topic, at any pace. Build real skills with structured courses, hands-on quizzes, and instructors who actually respond.",
+    }
+    for key, value in homepage_hero_defaults.items():
+        if not Settings.query.filter_by(key=key).first():
+            db.session.add(Settings(key=key, value=value))
+
+    features_row = Settings.query.filter_by(key="homepage_features").first()
+    if not features_row or not features_row.value or not json.loads(features_row.value):
+        if features_row:
+            features_row.value = json.dumps(DEFAULT_HOMEPAGE_FEATURES)
+        else:
+            db.session.add(Settings(key="homepage_features", value=json.dumps(DEFAULT_HOMEPAGE_FEATURES)))
+
+    if not Rating.query.filter_by(is_featured=True).first():
+        testimonials = [
+            (instructor, 5, "Teaching on Academy LMS is the easiest platform I've used — the analytics and payout "
+             "tools just work, and my students actually finish their courses."),
+            (demo_students["priya.nair@example.com"], 5, "Flask for Beginners took me from zero to shipping my "
+             "first web app in a weekend. The quizzes actually made things stick."),
+            (demo_students["marcus.webb@example.com"], 4, "Modern UI Design Principles completely changed how I "
+             "think about interfaces. Wish there were more advanced follow-up courses!"),
+            (demo_students["elena.ortiz@example.com"], 5, "I love that I can learn at my own pace and pick up "
+             "exactly where I left off. The certificate at the end was a nice touch too."),
+        ]
+        for user, stars, quote in testimonials:
+            db.session.add(Rating(user_id=user.id, rating=stars, review=quote, is_featured=True))
+
     db.session.commit()
     click.echo("Demo data seeded.")
+
+
+@click.command("install")
+@click.option("--with-demo-data", is_flag=True, help="Also run seed-demo (sample courses/instructor) — local/staging only, skip in production.")
+def install(with_demo_data):
+    """One-time setup for a fresh install: runs the DB migrations, seeds baseline data,
+    and creates the uploads folder. Safe to re-run — every step is idempotent."""
+    from flask_migrate import upgrade
+
+    click.echo("1/3 Running database migrations (flask db upgrade)...")
+    upgrade()
+
+    click.echo("2/3 Seeding baseline data (roles, currencies, payment gateways, settings, dev admin)...")
+    _run_seed()
+    if with_demo_data:
+        click.echo("    Also seeding demo data (--with-demo-data)...")
+        seed_demo.callback()
+
+    click.echo("3/3 Creating uploads folder...")
+    from flask import current_app
+
+    uploads_dir = os.path.join(current_app.root_path, "static", "uploads")
+    os.makedirs(uploads_dir, exist_ok=True)
+
+    click.echo("")
+    click.echo("Install complete.")
+    click.echo(f"Log in as {DEV_ADMIN_EMAIL} / {DEV_ADMIN_PASSWORD} and change that password immediately"
+                " (or create your real admin account first and delete this one) before going live.")

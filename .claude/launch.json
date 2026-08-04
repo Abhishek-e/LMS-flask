@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "flask-dev",
-      "runtimeExecutable": "/Users/abhishekmondal/Documents/Softwares/LMS/venv/bin/flask",
+      "runtimeExecutable": "/Users/abhishekmondal/Documents/JioCloud/Softwares/LMS/venv/bin/flask",
       "runtimeArgs": ["run", "--port", "5050"],
       "port": 5050
     }

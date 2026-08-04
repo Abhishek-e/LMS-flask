@@ -80,7 +80,9 @@ cPanel → **Setup Python App** → **Create Application**:
 - **Application root**: a folder name, e.g. `academy_lms` (cPanel creates this outside
   `public_html`, which is correct and expected).
 - **Application URL**: your domain/subdomain, or a path if you want it under an existing
-  domain.
+  domain — e.g. to install at `illm.online/lms`, pick domain `illm.online` and set the path
+  to `/lms`. Nothing else in this guide changes for a path-based install; the app doesn't
+  care what URL prefix Passenger puts in front of it.
 - **Application startup file**: `passenger_wsgi.py`
 - **Application Entry point**: `application`
 
@@ -137,30 +139,41 @@ python3 -c "import secrets; print(secrets.token_hex(32))"
 ## 7. Create the uploads folder
 
 The `app/static/uploads/` folder is gitignored on purpose (it's user-generated content, not
-code) so it won't exist yet on the server:
+code) so it won't exist yet on the server — **`flask install` in step 8 creates this for
+you**, so you can skip straight there. Only run this manually if you need the folder before
+that (or want non-default permissions):
 
 ```bash
 mkdir -p ~/academy_lms/app/static/uploads
 chmod 755 ~/academy_lms/app/static/uploads
 ```
 
-## 8. Run migrations and seed initial data
+## 8. Run the one-time install
 
 Still in the activated virtualenv (step 4a's command):
 
 ```bash
 cd ~/academy_lms
 export FLASK_APP=wsgi.py
-flask db upgrade
-flask seed
+flask install
 ```
 
-`flask db upgrade` creates all 46 tables from the existing migration history.
-`flask seed` creates roles, currencies, payment-gateway rows, and a dev admin account
-(`admin@academylms.example` / `Admin@12345`) — **log in and change that password
-immediately**, or better, create your real admin user first and delete the seeded one.
+This one command replaces what used to be three separate manual steps — it runs the DB
+migrations (creating all 46 tables from the existing migration history), seeds baseline
+data (roles, currencies, payment-gateway rows, and a dev admin account
+`admin@academylms.example` / `Admin@12345`), and creates the `app/static/uploads/` folder
+(step 7 above is now handled automatically — you don't need to run it separately).
 
-Skip `flask seed-demo` in production — it's sample/demo content for local development only.
+Every step `flask install` runs is idempotent, so it's safe to re-run after a redeploy or
+if a step failed partway through — it won't duplicate data or error on things that already
+exist.
+
+**Log in as the seeded admin and change that password immediately**, or better, create your
+real admin user first and delete the seeded one.
+
+Don't pass `--with-demo-data` in production — that flag seeds sample courses/instructor
+content meant for local development only. (Plain `flask seed-demo` still exists too, if you
+want to add demo content to an already-installed instance later.)
 
 ## 9. Restart and verify
 

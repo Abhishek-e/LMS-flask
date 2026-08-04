@@ -18,10 +18,10 @@ services:
     env: python
     plan: free
     branch: main
-    # seed/seed-demo are idempotent (they check for existing rows before inserting), so it's
-    # safe to run them on every build - needed because Shell/Jobs (the normal way to run
-    # one-off commands) are paid-plan-only on Render's free tier.
-    buildCommand: "pip install -r requirements-render.txt && flask db upgrade && flask seed && flask seed-demo"
+    # `flask install` (db upgrade + seed + uploads folder, all idempotent) replaces the old
+    # three separate commands here - safe to run on every build, needed because Shell/Jobs
+    # (the normal way to run one-off commands) are paid-plan-only on Render's free tier.
+    buildCommand: "pip install -r requirements-render.txt && flask install --with-demo-data"
     startCommand: "gunicorn wsgi:app --workers 3 --timeout 120"
     healthCheckPath: /
     envVars:
