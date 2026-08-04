@@ -442,6 +442,21 @@ a {
   font-size: 0.85rem;
 }
 
+/* ---------- Testimonials ---------- */
+.testimonial-card {
+  position: relative;
+}
+
+.testimonial-card p {
+  color: var(--ink);
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.testimonial-card .rating-stars {
+  font-size: 0.9rem;
+}
+
 .price-current {
   font-weight: 800;
   font-size: 1.15rem;

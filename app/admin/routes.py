@@ -20,6 +20,7 @@ from app.models.course import STATUS_DRAFT, Course
 from app.models.ebook import EBOOK_STATUS_ACTIVE, EBOOK_STATUS_DRAFT, Ebook, EbookPurchase
 from app.models.enrollment import Enrol
 from app.models.live_class import LiveClass
+from app.models.review import Rating
 from app.models.role_permission import ROLE_ADMIN, ROLE_STUDENT
 from app.models.user import User
 
@@ -807,14 +808,6 @@ def settings_system():
             if favicon_url:
                 _set_setting("favicon_url", favicon_url)
 
-        slides = []
-        for title, subtitle, image in zip(
-            request.form.getlist("slide_title"), request.form.getlist("slide_subtitle"), request.form.getlist("slide_image")
-        ):
-            if title.strip() or image.strip():
-                slides.append({"title": title.strip(), "subtitle": subtitle.strip(), "image": image.strip()})
-        _set_setting("homepage_slider", json.dumps(slides))
-
         db.session.commit()
         flash("System settings saved.", "success")
         return redirect(url_for("admin.settings_system"))
@@ -828,8 +821,76 @@ def settings_system():
         contact_phone=_get_setting("contact_phone", ""),
         logo_url=_get_setting("logo_url", ""),
         favicon_url=_get_setting("favicon_url", ""),
-        slides=json.loads(_get_setting("homepage_slider", "[]") or "[]"),
     )
+
+
+# ---------------------------------------------------------------- homepage builder
+
+@admin_bp.route("/admin/settings/homepage", methods=["GET", "POST"])
+@admin_required
+def settings_homepage():
+    if request.method == "POST":
+        _set_setting("homepage_hero_headline", request.form.get("hero_headline", "").strip())
+        _set_setting("homepage_hero_highlight", request.form.get("hero_highlight", "").strip())
+        _set_setting("homepage_hero_subtext", request.form.get("hero_subtext", "").strip())
+
+        features = []
+        for icon, title, description in zip(
+            request.form.getlist("feature_icon"), request.form.getlist("feature_title"), request.form.getlist("feature_description")
+        ):
+            if title.strip():
+                features.append({"icon": icon.strip(), "title": title.strip(), "description": description.strip()})
+        _set_setting("homepage_features", json.dumps(features))
+
+        slides = []
+        for title, subtitle, image in zip(
+            request.form.getlist("slide_title"), request.form.getlist("slide_subtitle"), request.form.getlist("slide_image")
+        ):
+            if title.strip() or image.strip():
+                slides.append({"title": title.strip(), "subtitle": subtitle.strip(), "image": image.strip()})
+        _set_setting("homepage_slider", json.dumps(slides))
+
+        db.session.commit()
+        flash("Homepage settings saved.", "success")
+        return redirect(url_for("admin.settings_homepage"))
+
+    return render_template(
+        "admin/settings_homepage.html",
+        hero_headline=_get_setting("homepage_hero_headline", ""),
+        hero_highlight=_get_setting("homepage_hero_highlight", ""),
+        hero_subtext=_get_setting("homepage_hero_subtext", ""),
+        features=json.loads(_get_setting("homepage_features", "[]") or "[]"),
+        slides=json.loads(_get_setting("homepage_slider", "[]") or "[]"),
+        testimonials=Rating.query.filter_by(is_featured=True).order_by(Rating.date_added.desc()).all(),
+        users=User.query.order_by(User.first_name, User.last_name).all(),
+    )
+
+
+@admin_bp.route("/admin/settings/homepage/testimonials/add", methods=["POST"])
+@admin_required
+def homepage_testimonial_add():
+    user_id = request.form.get("user_id", type=int)
+    rating_value = request.form.get("rating", type=float)
+    review = request.form.get("review", "").strip()
+
+    if not user_id or not rating_value or not review:
+        flash("Pick a user, a rating, and a quote.", "danger")
+        return redirect(url_for("admin.settings_homepage"))
+
+    db.session.add(Rating(user_id=user_id, rating=rating_value, review=review, is_featured=True))
+    db.session.commit()
+    flash("Testimonial added.", "success")
+    return redirect(url_for("admin.settings_homepage"))
+
+
+@admin_bp.route("/admin/settings/homepage/testimonials/<int:rating_id>/delete", methods=["POST"])
+@admin_required
+def homepage_testimonial_delete(rating_id):
+    testimonial = Rating.query.filter_by(id=rating_id, is_featured=True).first_or_404()
+    db.session.delete(testimonial)
+    db.session.commit()
+    flash("Testimonial removed.", "info")
+    return redirect(url_for("admin.settings_homepage"))
 
 
 @admin_bp.route("/admin/settings/website", methods=["GET", "POST"])

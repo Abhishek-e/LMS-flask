@@ -60,6 +60,7 @@ def admin_nav_items():
             {"key": "blog_posts", "label": "My Blog Posts", "icon": "bi-pencil-square", "endpoint": "blog.mine"},
         ]},
         {"key": "messages", "label": "Messages", "icon": "bi-chat-dots", "endpoint": "messaging.inbox"},
+        {"key": "settings_homepage", "label": "Homepage Builder", "icon": "bi-layout-text-window", "endpoint": "admin.settings_homepage"},
         {"key": "settings_group", "label": "Settings", "icon": "bi-gear", "children": [
             {"key": "settings_system", "label": "System", "icon": "bi-gear", "endpoint": "admin.settings_system"},
             {"key": "settings_website", "label": "Website", "icon": "bi-globe", "endpoint": "admin.settings_website"},

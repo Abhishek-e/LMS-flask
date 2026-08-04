@@ -1,0 +1,169 @@
+{% extends "admin/layout.html" %}
+{% set active = "settings_homepage" %}
+{% block title %}Homepage Builder — Admin{% endblock %}
+{% block admin_content %}
+<h4 class="fw-bold mb-1">Homepage Builder</h4>
+<p class="text-muted small mb-4">Controls the hero text, feature cards, and slider shown on the public homepage — <a href="{{ url_for('main.home') }}" target="_blank">view it live <i class="bi bi-box-arrow-up-right"></i></a>.</p>
+
+<form method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card card-academy p-4 mb-4">
+    <h6 class="fw-bold mb-3">Hero</h6>
+    <div class="row g-3 mb-3">
+      <div class="col-md-6">
+        <label class="form-label">Headline</label>
+        <input type="text" name="hero_headline" class="form-control" value="{{ hero_headline }}" placeholder="Start learning from the">
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Highlighted word/phrase</label>
+        <input type="text" name="hero_highlight" class="form-control" value="{{ hero_highlight }}" placeholder="best platform">
+        <p class="text-muted small mt-1 mb-0">Shown in the handwritten accent font, right after the headline.</p>
+      </div>
+    </div>
+    <div class="mb-0">
+      <label class="form-label">Subtext</label>
+      <textarea name="hero_subtext" class="form-control" rows="2" placeholder="Study any topic, at any pace...">{{ hero_subtext }}</textarea>
+    </div>
+  </div>
+
+  <div class="card card-academy p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Feature cards</h6>
+      <button type="button" class="btn btn-academy-outline btn-sm" id="addFeatureBtn"><i class="bi bi-plus-lg me-1"></i>Add card</button>
+    </div>
+    <p class="text-muted small">Shown as cards (default theme) or bento tiles (theme2). Leave empty to keep the built-in defaults.</p>
+    <div id="featureRows">
+      {% for f in features %}
+        <div class="row g-2 mb-2 align-items-center feature-row">
+          <div class="col-md-2">
+            <input type="text" name="feature_icon" class="form-control" placeholder="bi-clock-history" value="{{ f.icon }}">
+          </div>
+          <div class="col-md-3"><input type="text" name="feature_title" class="form-control" placeholder="Title" value="{{ f.title }}"></div>
+          <div class="col-md-6"><input type="text" name="feature_description" class="form-control" placeholder="Description" value="{{ f.description }}"></div>
+          <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-feature"><i class="bi bi-trash"></i></button></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card card-academy p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h6 class="fw-bold mb-0">Homepage slider</h6>
+      <button type="button" class="btn btn-academy-outline btn-sm" id="addSlideBtn"><i class="bi bi-plus-lg me-1"></i>Add slide</button>
+    </div>
+    <p class="text-muted small">Up to a few rotating banners shown on the homepage. Leave empty to keep the default hero only.</p>
+    <div id="slideRows">
+      {% for slide in slides %}
+        <div class="row g-2 mb-2 slide-row">
+          <div class="col-md-4"><input type="url" name="slide_image" class="form-control" placeholder="Image URL" value="{{ slide.image }}"></div>
+          <div class="col-md-3"><input type="text" name="slide_title" class="form-control" placeholder="Title" value="{{ slide.title }}"></div>
+          <div class="col-md-4"><input type="text" name="slide_subtitle" class="form-control" placeholder="Subtitle" value="{{ slide.subtitle }}"></div>
+          <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-slide"><i class="bi bi-trash"></i></button></div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <button type="submit" class="btn btn-academy-primary">Save homepage settings</button>
+</form>
+
+<div class="card card-academy p-4 mt-4">
+  <h6 class="fw-bold mb-3">Testimonials</h6>
+  <p class="text-muted small">Featured on the homepage, attributed to a real account on the site.</p>
+
+  {% if testimonials %}
+    <div class="mb-4">
+      {% for t in testimonials %}
+        <div class="d-flex gap-3 align-items-start mb-3 pb-3 border-bottom">
+          {% if t.user and t.user.image %}
+            <img src="{{ t.user.image }}" class="rounded-circle" width="40" height="40" style="object-fit:cover;flex-shrink:0;" alt="">
+          {% else %}
+            <div class="icon-circle" style="width:40px;height:40px;font-size:1rem;flex-shrink:0;"><i class="bi bi-person-fill"></i></div>
+          {% endif %}
+          <div class="flex-grow-1">
+            <div class="fw-semibold">{{ t.user.full_name if t.user else "Unknown user" }}</div>
+            <div class="rating-stars small">{% for i in range(5) %}<i class="bi bi-star-fill{{ '' if i < t.rating|round(0, 'floor') else ' text-muted opacity-25' }}"></i>{% endfor %}</div>
+            <p class="mb-0 mt-1 small">{{ t.review }}</p>
+          </div>
+          <form method="post" action="{{ url_for('admin.homepage_testimonial_delete', rating_id=t.id) }}" onsubmit="return confirm('Remove this testimonial?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-link btn-sm text-danger"><i class="bi bi-trash"></i></button>
+          </form>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-muted text-center py-3">No testimonials yet.</p>
+  {% endif %}
+
+  <h6 class="fw-bold mb-3">Add a testimonial</h6>
+  <form method="post" action="{{ url_for('admin.homepage_testimonial_add') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="row g-3 mb-3">
+      <div class="col-md-5">
+        <label class="form-label">User</label>
+        <select name="user_id" class="form-select" required>
+          <option value="">Choose a user…</option>
+          {% for u in users %}<option value="{{ u.id }}">{{ u.full_name }} ({{ u.email }})</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Rating</label>
+        <select name="rating" class="form-select" required>
+          <option value="5">★★★★★ (5)</option>
+          <option value="4">★★★★ (4)</option>
+          <option value="3">★★★ (3)</option>
+          <option value="2">★★ (2)</option>
+          <option value="1">★ (1)</option>
+        </select>
+      </div>
+    </div>
+    <div class="mb-3">
+      <label class="form-label">Quote</label>
+      <textarea name="review" class="form-control" rows="2" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-academy-primary">Add testimonial</button>
+  </form>
+</div>
+
+<template id="featureRowTemplate">
+  <div class="row g-2 mb-2 align-items-center feature-row">
+    <div class="col-md-2"><input type="text" name="feature_icon" class="form-control" placeholder="bi-clock-history"></div>
+    <div class="col-md-3"><input type="text" name="feature_title" class="form-control" placeholder="Title"></div>
+    <div class="col-md-6"><input type="text" name="feature_description" class="form-control" placeholder="Description"></div>
+    <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-feature"><i class="bi bi-trash"></i></button></div>
+  </div>
+</template>
+
+<template id="slideRowTemplate">
+  <div class="row g-2 mb-2 slide-row">
+    <div class="col-md-4"><input type="url" name="slide_image" class="form-control" placeholder="Image URL"></div>
+    <div class="col-md-3"><input type="text" name="slide_title" class="form-control" placeholder="Title"></div>
+    <div class="col-md-4"><input type="text" name="slide_subtitle" class="form-control" placeholder="Subtitle"></div>
+    <div class="col-md-1"><button type="button" class="btn btn-link text-danger remove-slide"><i class="bi bi-trash"></i></button></div>
+  </div>
+</template>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("addFeatureBtn").addEventListener("click", () => {
+  const tpl = document.getElementById("featureRowTemplate");
+  document.getElementById("featureRows").appendChild(tpl.content.cloneNode(true));
+});
+document.getElementById("featureRows").addEventListener("click", (e) => {
+  const btn = e.target.closest(".remove-feature");
+  if (btn) btn.closest(".feature-row").remove();
+});
+
+document.getElementById("addSlideBtn").addEventListener("click", () => {
+  const tpl = document.getElementById("slideRowTemplate");
+  document.getElementById("slideRows").appendChild(tpl.content.cloneNode(true));
+});
+document.getElementById("slideRows").addEventListener("click", (e) => {
+  const btn = e.target.closest(".remove-slide");
+  if (btn) btn.closest(".slide-row").remove();
+});
+</script>
+{% endblock %}

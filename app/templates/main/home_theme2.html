@@ -9,9 +9,9 @@
       <div class="col-lg-6" data-aos="fade-up">
         <span class="announce-pill mb-3"><span class="dot"></span>{{ site_tagline or "New: eBooks are now included" }}</span>
         <h1 class="fw-bold" style="font-size:2.9rem;line-height:1.12;">
-          Start learning from the <span class="gradient-text font-hand">best platform</span>
+          {{ hero_headline }} <span class="gradient-text font-hand">{{ hero_highlight }}</span>
         </h1>
-        <p class="lead mt-3 text-muted">Study any topic, at any pace. Build real skills with structured courses, hands-on quizzes, live classes, and instructors who actually respond.</p>
+        <p class="lead mt-3 text-muted">{{ hero_subtext }}</p>
         <div class="d-flex gap-3 mt-4">
           {% if current_user.is_authenticated %}
             <a href="{{ url_for('courses.catalog') }}" class="btn btn-academy-primary btn-lg">Browse courses</a>
@@ -97,19 +97,19 @@
   <div class="container">
     <div class="row g-4 text-center">
       <div class="col-6 col-md-3 stat-block" data-aos="fade-up">
-        <div class="stat-number">{{ total_courses }}</div>
+        <div class="stat-number" data-count-to="{{ total_courses }}">0</div>
         <div class="stat-label">Courses</div>
       </div>
       <div class="col-6 col-md-3 stat-block" data-aos="fade-up" data-aos-delay="50">
-        <div class="stat-number">{{ total_instructors }}</div>
+        <div class="stat-number" data-count-to="{{ total_instructors }}">0</div>
         <div class="stat-label">Instructors</div>
       </div>
       <div class="col-6 col-md-3 stat-block" data-aos="fade-up" data-aos-delay="100">
-        <div class="stat-number">{{ total_students }}</div>
+        <div class="stat-number" data-count-to="{{ total_students }}">0</div>
         <div class="stat-label">Students</div>
       </div>
       <div class="col-6 col-md-3 stat-block" data-aos="fade-up" data-aos-delay="150">
-        <div class="stat-number">{{ total_ebooks }}</div>
+        <div class="stat-number" data-count-to="{{ total_ebooks }}">0</div>
         <div class="stat-label">eBooks</div>
       </div>
     </div>
@@ -123,39 +123,50 @@
       <p class="section-subtitle">A complete toolkit for going from curious to capable</p>
     </div>
     <div class="bento-grid" data-aos="fade-up">
-      <div class="bento-tile span-2">
-        <div class="tile-icon"><i class="bi bi-clock-history"></i></div>
-        <h5 class="fw-bold">Learn at your pace</h5>
-        <p class="text-muted mb-0">Lifetime access to every course you enroll in — pause, rewind, and pick up whenever you're ready. Progress is tracked automatically across every lesson.</p>
-      </div>
-      <div class="bento-tile">
-        <div class="tile-icon"><i class="bi bi-person-video3"></i></div>
-        <h6 class="fw-bold">Expert instructors</h6>
-        <p class="text-muted small mb-0">Taught by working practitioners.</p>
-      </div>
-      <div class="bento-tile">
-        <div class="tile-icon"><i class="bi bi-camera-video"></i></div>
-        <h6 class="fw-bold">Live classes</h6>
-        <p class="text-muted small mb-0">Real-time sessions with Q&amp;A.</p>
-      </div>
-      <div class="bento-tile span-2">
-        <div class="tile-icon"><i class="bi bi-patch-check"></i></div>
-        <h5 class="fw-bold">Quizzes, badges &amp; certificates</h5>
-        <p class="text-muted mb-0">Track real progress with graded quizzes, completion badges, and a shareable certificate at the finish line.</p>
-      </div>
-      <div class="bento-tile">
-        <div class="tile-icon"><i class="bi bi-book"></i></div>
-        <h6 class="fw-bold">eBooks included</h6>
-        <p class="text-muted small mb-0">Read alongside your courses.</p>
-      </div>
-      <div class="bento-tile">
-        <div class="tile-icon"><i class="bi bi-calendar-check"></i></div>
-        <h6 class="fw-bold">1:1 tutor bookings</h6>
-        <p class="text-muted small mb-0">Book time directly with instructors.</p>
-      </div>
+      {% for f in features %}
+        <div class="bento-tile{{ ' span-2' if loop.first }}">
+          <div class="tile-icon"><i class="bi {{ f.icon or 'bi-star' }}"></i></div>
+          {% if loop.first %}
+            <h5 class="fw-bold">{{ f.title }}</h5>
+            <p class="text-muted mb-0">{{ f.description }}</p>
+          {% else %}
+            <h6 class="fw-bold">{{ f.title }}</h6>
+            <p class="text-muted small mb-0">{{ f.description }}</p>
+          {% endif %}
+        </div>
+      {% endfor %}
     </div>
   </div>
 </section>
+
+{% if testimonials %}
+<section class="py-5">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <h2 class="section-title">What learners say</h2>
+      <p class="section-subtitle">Real feedback from real students</p>
+    </div>
+    <div class="row g-4">
+      {% for t in testimonials %}
+        <div class="col-md-4" data-aos="fade-up" data-aos-delay="{{ (loop.index0 % 3) * 100 }}">
+          <div class="card card-academy testimonial-card h-100 p-4">
+            <div class="rating-stars mb-2">{% for i in range(5) %}<i class="bi bi-star-fill{{ '' if i < t.rating|round(0, 'floor') else ' text-muted opacity-25' }}"></i>{% endfor %}</div>
+            <p class="mb-3">&ldquo;{{ t.review }}&rdquo;</p>
+            <div class="d-flex align-items-center gap-2 mt-auto">
+              {% if t.user and t.user.image %}
+                <img src="{{ t.user.image }}" class="rounded-circle" width="36" height="36" style="object-fit:cover;" alt="">
+              {% else %}
+                <div class="tile-icon mb-0" style="width:36px;height:36px;font-size:0.9rem;"><i class="bi bi-person-fill"></i></div>
+              {% endif %}
+              <span class="fw-semibold small">{{ t.user.full_name if t.user else "Academy LMS learner" }}</span>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
 
 <section class="py-5">
   <div class="container">
